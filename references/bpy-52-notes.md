@@ -74,6 +74,28 @@ Target build at last verification: **Blender 5.2.2 LTS** (`bpy.app.version_strin
   outside Blender still fails (ModuleNotFoundError) — scripts must run inside
   Blender via `-P`, `--python-expr`, or the MCP exec path.
 
+## Rendering
+
+- Video output in 5.2: `image_settings.file_format` no longer contains
+  `FFMPEG`. New flow:
+  ```python
+  r.image_settings.media_type = "VIDEO"    # IMAGE | MULTI_LAYER_IMAGE | VIDEO
+  r.image_settings.file_format = "FFMPEG"  # enum only unlocked by media_type=VIDEO
+  r.ffmpeg.format = "MPEG4"; r.ffmpeg.codec = "H264"
+  ```
+  `is_movie_format` flips only after `media_type = "VIDEO"`.
+  `verified: tests/test_animation.py`
+- EEVEE renders headless on this machine (EGL GPU context) — no X server
+  needed. Cycles fallback wired in `scripts/anim_preview.py`.
+  `verified: tests/test_animation.py`
+
+## Viewport (GUI)
+
+- `bpy.ops.view3d.view_perspective` exists but **fails poll** ("could not be
+  found") in timer/exec context. Set `region_3d.view_perspective = "PERSP" |
+  "CAMERA"` directly; `view_axis(type=...)` still works via temp_override.
+  `verified: tests/test_screenshot.py`
+
 ## Sockets / file layout
 
 - Add-on extension installs to

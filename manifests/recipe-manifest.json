@@ -19,7 +19,9 @@
       "status": "verified",
       "verified_at": "2026-10-25",
       "test": "tests/test_scene_dump.py",
-      "notes": ["legacy action.fcurves and anim_data.channelbag() both removed in 5.2"]
+      "notes": [
+        "legacy action.fcurves and anim_data.channelbag() both removed in 5.2"
+      ]
     },
     {
       "id": "notes.bone-roll-removed",
@@ -41,7 +43,9 @@
       "status": "verified",
       "verified_at": "2026-10-25",
       "test": "tests/test_scene_dump.py",
-      "notes": ["assigning a stale EditBone is a silent no-op"]
+      "notes": [
+        "assigning a stale EditBone is a silent no-op"
+      ]
     },
     {
       "id": "notes.session-uid",
@@ -108,6 +112,66 @@
       "verified_at": "2026-10-25",
       "test": "probe (blender -b port never opens)",
       "notes": []
+    },
+    {
+      "id": "notes.video-output-media-type",
+      "domain": "rendering",
+      "file": "references/bpy-52-notes.md",
+      "topic": "5.2 video output: image_settings.media_type=VIDEO then file_format=FFMPEG",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-10-25",
+      "test": "tests/test_animation.py",
+      "notes": [
+        "image_settings.file_format enum no longer contains FFMPEG",
+        "is_movie_format flips only after media_type=VIDEO"
+      ]
+    },
+    {
+      "id": "notes.view-perspective-poll",
+      "domain": "core",
+      "file": "references/bpy-52-notes.md",
+      "topic": "view3d.view_perspective fails poll in exec context; set region_3d.view_perspective directly",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-10-25",
+      "test": "tests/test_screenshot.py",
+      "notes": []
+    },
+    {
+      "id": "checkpoint.save-verify",
+      "domain": "core",
+      "file": "scripts/checkpoint.py",
+      "topic": "verified save (libraries.load integrity check) + retention + restore-last",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-10-25",
+      "test": "tests/test_checkpoint.py",
+      "notes": []
+    },
+    {
+      "id": "screenshot.multi-angle",
+      "domain": "core",
+      "file": "scripts/screenshot.py",
+      "topic": "front/right/top/camera viewport capture via temp_override + view_axis",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-10-25",
+      "test": "tests/test_screenshot.py (LIVE)",
+      "notes": []
+    },
+    {
+      "id": "anim-preview.mp4",
+      "domain": "rendering",
+      "file": "scripts/anim_preview.py",
+      "topic": "headless EEVEE H.264 MP4 + ftyp verification",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-10-25",
+      "test": "tests/test_animation.py",
+      "notes": [
+        "EEVEE rendered headless on this GPU; Cycles fallback wired"
+      ]
     }
   ]
 }
