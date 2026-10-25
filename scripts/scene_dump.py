@@ -441,6 +441,19 @@ def _dump_diagnostics(objects):
 # ---------------------------------------------------------------------------
 # entry points
 
+def _jsonify(value):
+    """Recursively normalize to JSON-safe types (bytes → str, odd objects → repr)."""
+    if isinstance(value, dict):
+        return {str(k): _jsonify(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_jsonify(v) for v in value]
+    if isinstance(value, bytes):
+        return value.decode("utf-8", "replace")
+    if value is None or isinstance(value, (bool, int, float, str)):
+        return value
+    return repr(value)
+
+
 def build_dump(sections=None, with_keys=False):
     """Build the dump dict. `sections` None → summary only; "all" → everything."""
     import bpy
@@ -529,7 +542,7 @@ def build_dump(sections=None, with_keys=False):
         dump["animation"] = _dump_animation(objects, with_keys)
     if "diagnostics" in sections:
         dump["diagnostics"] = _dump_diagnostics(objects)
-    return dump
+    return _jsonify(dump)
 
 
 def _main(argv):
@@ -562,7 +575,7 @@ def _main(argv):
         print(text)
 
 
-if globals().get("__name__", "__main__") == "__main__":
+if globals().get("__name__") == "__main__":
     # `blender -b -P scene_dump.py -- <args>` → args after "--"
     _args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     _main(_args)

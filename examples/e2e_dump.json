@@ -1,0 +1,2759 @@
+{
+ "meta": {
+  "tool": "sblendid scene_dump",
+  "version": 1,
+  "generated_at": "2026-10-25T17:52:17+00:00",
+  "sections": [
+   "geometry",
+   "rigging",
+   "animation"
+  ]
+ },
+ "summary": {
+  "blender": {
+   "version": "5.2.2 LTS",
+   "version_tuple": [
+    5,
+    2,
+    2
+   ],
+   "build_hash": "unknown"
+  },
+  "file": {
+   "path": "examples/e2e_character.blend",
+   "is_dirty": false,
+   "use_fake_user_note": "zero_users in diagnostics lists orphans"
+  },
+  "scene": {
+   "name": "Scene",
+   "engine": "BLENDER_EEVEE",
+   "frame_start": 1,
+   "frame_end": 60,
+   "frame_current": 1,
+   "fps": 24.0,
+   "resolution": [
+    1920,
+    1080,
+    100
+   ],
+   "camera": {
+    "uid": 441,
+    "name": "Camera"
+   },
+   "unit_system": "METRIC"
+  },
+  "datablock_counts": {
+   "objects": 21,
+   "meshes": 14,
+   "materials": 2,
+   "armatures": 1,
+   "actions": 3,
+   "images": 0,
+   "collections": 0,
+   "lights": 2,
+   "cameras": 1,
+   "curves": 0,
+   "node_groups": 0,
+   "texts": 0
+  },
+  "mode": "OBJECT",
+  "active_object": {
+   "uid": 441,
+   "name": "Camera"
+  },
+  "window_available": true,
+  "background": true,
+  "objects_minimal": [
+   {
+    "uid": 441,
+    "name": "Camera",
+    "type": "CAMERA",
+    "parent": null,
+    "visible": true
+   },
+   {
+    "uid": 437,
+    "name": "CameraAim",
+    "type": "EMPTY",
+    "parent": null,
+    "visible": true
+   },
+   {
+    "uid": 449,
+    "name": "Fill",
+    "type": "LIGHT",
+    "parent": null,
+    "visible": true
+   },
+   {
+    "uid": 446,
+    "name": "Sun",
+    "type": "LIGHT",
+    "parent": null,
+    "visible": true
+   },
+   {
+    "uid": 362,
+    "name": "WalkRig",
+    "type": "ARMATURE",
+    "parent": null,
+    "visible": true
+   },
+   {
+    "uid": 292,
+    "name": "foot.L",
+    "type": "MESH",
+    "parent": "WalkRig",
+    "visible": true
+   },
+   {
+    "uid": 316,
+    "name": "foot.R",
+    "type": "MESH",
+    "parent": "WalkRig",
+    "visible": true
+   },
+   {
+    "uid": 332,
+    "name": "fore_arm.L",
+    "type": "MESH",
+    "parent": "WalkRig",
+    "visible": true
+   },
+   {
+    "uid": 348,
+    "name": "fore_arm.R",
+    "type": "MESH",
+    "parent": "WalkRig",
+    "visible": true
+   },
+   {
+    "uid": 429,
+    "name": "ground",
+    "type": "MESH",
+    "parent": null,
+    "visible": true
+   },
+   {
+    "uid": 356,
+    "name": "head",
+    "type": "MESH",
+    "parent": "WalkRig",
+    "visible": true
+   },
+   {
+    "uid": 367,
+    "name": "ik.foot.L",
+    "type": "EMPTY",
+    "parent": null,
+    "visible": true
+   },
+   {
+    "uid": 368,
+    "name": "ik.foot.R",
+    "type": "EMPTY",
+    "parent": null,
+    "visible": true
+   },
+   {
+    "uid": 260,
+    "name": "pelvis",
+    "type": "MESH",
+    "parent": "WalkRig",
+    "visible": true
+   },
+   {
+    "uid": 284,
+    "name": "shin.L",
+    "type": "MESH",
+    "parent": "WalkRig",
+    "visible": true
+   },
+   {
+    "uid": 308,
+    "name": "shin.R",
+    "type": "MESH",
+    "parent": "WalkRig",
+    "visible": true
+   },
+   {
+    "uid": 276,
+    "name": "thigh.L",
+    "type": "MESH",
+    "parent": "WalkRig",
+    "visible": true
+   },
+   {
+    "uid": 300,
+    "name": "thigh.R",
+    "type": "MESH",
+    "parent": "WalkRig",
+    "visible": true
+   },
+   {
+    "uid": 268,
+    "name": "torso",
+    "type": "MESH",
+    "parent": "WalkRig",
+    "visible": true
+   },
+   {
+    "uid": 324,
+    "name": "upper_arm.L",
+    "type": "MESH",
+    "parent": "WalkRig",
+    "visible": true
+   },
+   {
+    "uid": 340,
+    "name": "upper_arm.R",
+    "type": "MESH",
+    "parent": "WalkRig",
+    "visible": true
+   }
+  ]
+ },
+ "geometry": {
+  "Camera": {
+   "uid": 442,
+   "name": "Camera",
+   "lens": 50.0,
+   "sensor": 36.0,
+   "clip_start": 0.10000000149011612,
+   "clip_end": 1000.0
+  },
+  "Fill": {
+   "uid": 447,
+   "name": "Fill",
+   "type": "AREA",
+   "energy": 120.0
+  },
+  "Sun": {
+   "uid": 444,
+   "name": "Sun",
+   "type": "SUN",
+   "energy": 4.0
+  },
+  "WalkRig": {
+   "uid": 361,
+   "name": "WalkRig",
+   "bones": 14
+  },
+  "foot.L": {
+   "uid": 293,
+   "name": "Cube.004",
+   "verts": 8,
+   "edges": 12,
+   "polygons": 6,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "vertex_colors": [],
+   "shape_keys": {
+    "count": 0,
+    "names": [],
+    "relative": null
+   },
+   "materials": [
+    "CharMat"
+   ],
+   "custom_split_normals": false,
+   "evaluated": {
+    "verts": 8,
+    "edges": 12,
+    "polygons": 6
+   },
+   "vertex_groups": [
+    {
+     "name": "spine",
+     "index": 0,
+     "verts_assigned": 0
+    },
+    {
+     "name": "chest",
+     "index": 1,
+     "verts_assigned": 0
+    },
+    {
+     "name": "upper_arm.L",
+     "index": 2,
+     "verts_assigned": 0
+    },
+    {
+     "name": "fore_arm.L",
+     "index": 3,
+     "verts_assigned": 0
+    },
+    {
+     "name": "upper_arm.R",
+     "index": 4,
+     "verts_assigned": 0
+    },
+    {
+     "name": "fore_arm.R",
+     "index": 5,
+     "verts_assigned": 0
+    },
+    {
+     "name": "thigh.L",
+     "index": 6,
+     "verts_assigned": 0
+    },
+    {
+     "name": "shin.L",
+     "index": 7,
+     "verts_assigned": 6
+    },
+    {
+     "name": "foot.L",
+     "index": 8,
+     "verts_assigned": 8
+    },
+    {
+     "name": "thigh.R",
+     "index": 9,
+     "verts_assigned": 0
+    },
+    {
+     "name": "shin.R",
+     "index": 10,
+     "verts_assigned": 0
+    },
+    {
+     "name": "foot.R",
+     "index": 11,
+     "verts_assigned": 0
+    }
+   ]
+  },
+  "foot.R": {
+   "uid": 317,
+   "name": "Cube.007",
+   "verts": 8,
+   "edges": 12,
+   "polygons": 6,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "vertex_colors": [],
+   "shape_keys": {
+    "count": 0,
+    "names": [],
+    "relative": null
+   },
+   "materials": [
+    "CharMat"
+   ],
+   "custom_split_normals": false,
+   "evaluated": {
+    "verts": 8,
+    "edges": 12,
+    "polygons": 6
+   },
+   "vertex_groups": [
+    {
+     "name": "spine",
+     "index": 0,
+     "verts_assigned": 0
+    },
+    {
+     "name": "chest",
+     "index": 1,
+     "verts_assigned": 0
+    },
+    {
+     "name": "upper_arm.L",
+     "index": 2,
+     "verts_assigned": 0
+    },
+    {
+     "name": "fore_arm.L",
+     "index": 3,
+     "verts_assigned": 0
+    },
+    {
+     "name": "upper_arm.R",
+     "index": 4,
+     "verts_assigned": 0
+    },
+    {
+     "name": "fore_arm.R",
+     "index": 5,
+     "verts_assigned": 0
+    },
+    {
+     "name": "thigh.L",
+     "index": 6,
+     "verts_assigned": 0
+    },
+    {
+     "name": "shin.L",
+     "index": 7,
+     "verts_assigned": 0
+    },
+    {
+     "name": "foot.L",
+     "index": 8,
+     "verts_assigned": 0
+    },
+    {
+     "name": "thigh.R",
+     "index": 9,
+     "verts_assigned": 0
+    },
+    {
+     "name": "shin.R",
+     "index": 10,
+     "verts_assigned": 6
+    },
+    {
+     "name": "foot.R",
+     "index": 11,
+     "verts_assigned": 8
+    }
+   ]
+  },
+  "fore_arm.L": {
+   "uid": 333,
+   "name": "Cube.009",
+   "verts": 8,
+   "edges": 12,
+   "polygons": 6,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "vertex_colors": [],
+   "shape_keys": {
+    "count": 0,
+    "names": [],
+    "relative": null
+   },
+   "materials": [
+    "CharMat"
+   ],
+   "custom_split_normals": false,
+   "evaluated": {
+    "verts": 8,
+    "edges": 12,
+    "polygons": 6
+   },
+   "vertex_groups": [
+    {
+     "name": "spine",
+     "index": 0,
+     "verts_assigned": 0
+    },
+    {
+     "name": "chest",
+     "index": 1,
+     "verts_assigned": 0
+    },
+    {
+     "name": "upper_arm.L",
+     "index": 2,
+     "verts_assigned": 4
+    },
+    {
+     "name": "fore_arm.L",
+     "index": 3,
+     "verts_assigned": 8
+    },
+    {
+     "name": "upper_arm.R",
+     "index": 4,
+     "verts_assigned": 0
+    },
+    {
+     "name": "fore_arm.R",
+     "index": 5,
+     "verts_assigned": 0
+    },
+    {
+     "name": "thigh.L",
+     "index": 6,
+     "verts_assigned": 0
+    },
+    {
+     "name": "shin.L",
+     "index": 7,
+     "verts_assigned": 0
+    },
+    {
+     "name": "foot.L",
+     "index": 8,
+     "verts_assigned": 0
+    },
+    {
+     "name": "thigh.R",
+     "index": 9,
+     "verts_assigned": 0
+    },
+    {
+     "name": "shin.R",
+     "index": 10,
+     "verts_assigned": 0
+    },
+    {
+     "name": "foot.R",
+     "index": 11,
+     "verts_assigned": 0
+    }
+   ]
+  },
+  "fore_arm.R": {
+   "uid": 349,
+   "name": "Cube.011",
+   "verts": 8,
+   "edges": 12,
+   "polygons": 6,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "vertex_colors": [],
+   "shape_keys": {
+    "count": 0,
+    "names": [],
+    "relative": null
+   },
+   "materials": [
+    "CharMat"
+   ],
+   "custom_split_normals": false,
+   "evaluated": {
+    "verts": 8,
+    "edges": 12,
+    "polygons": 6
+   },
+   "vertex_groups": [
+    {
+     "name": "spine",
+     "index": 0,
+     "verts_assigned": 0
+    },
+    {
+     "name": "chest",
+     "index": 1,
+     "verts_assigned": 0
+    },
+    {
+     "name": "upper_arm.L",
+     "index": 2,
+     "verts_assigned": 0
+    },
+    {
+     "name": "fore_arm.L",
+     "index": 3,
+     "verts_assigned": 0
+    },
+    {
+     "name": "upper_arm.R",
+     "index": 4,
+     "verts_assigned": 4
+    },
+    {
+     "name": "fore_arm.R",
+     "index": 5,
+     "verts_assigned": 8
+    },
+    {
+     "name": "thigh.L",
+     "index": 6,
+     "verts_assigned": 0
+    },
+    {
+     "name": "shin.L",
+     "index": 7,
+     "verts_assigned": 0
+    },
+    {
+     "name": "foot.L",
+     "index": 8,
+     "verts_assigned": 0
+    },
+    {
+     "name": "thigh.R",
+     "index": 9,
+     "verts_assigned": 0
+    },
+    {
+     "name": "shin.R",
+     "index": 10,
+     "verts_assigned": 0
+    },
+    {
+     "name": "foot.R",
+     "index": 11,
+     "verts_assigned": 0
+    }
+   ]
+  },
+  "ground": {
+   "uid": 430,
+   "name": "Cube.012",
+   "verts": 8,
+   "edges": 12,
+   "polygons": 6,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "vertex_colors": [],
+   "shape_keys": {
+    "count": 0,
+    "names": [],
+    "relative": null
+   },
+   "materials": [
+    "GroundMat"
+   ],
+   "custom_split_normals": false,
+   "evaluated": {
+    "verts": 8,
+    "edges": 12,
+    "polygons": 6
+   }
+  },
+  "head": {
+   "uid": 357,
+   "name": "Sphere",
+   "verts": 482,
+   "edges": 992,
+   "polygons": 512,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "vertex_colors": [],
+   "shape_keys": {
+    "count": 0,
+    "names": [],
+    "relative": null
+   },
+   "materials": [
+    "CharMat"
+   ],
+   "custom_split_normals": false,
+   "evaluated": {
+    "verts": 482,
+    "edges": 992,
+    "polygons": 512
+   },
+   "vertex_groups": [
+    {
+     "name": "spine",
+     "index": 0,
+     "verts_assigned": 0
+    },
+    {
+     "name": "chest",
+     "index": 1,
+     "verts_assigned": 482
+    },
+    {
+     "name": "upper_arm.L",
+     "index": 2,
+     "verts_assigned": 0
+    },
+    {
+     "name": "fore_arm.L",
+     "index": 3,
+     "verts_assigned": 0
+    },
+    {
+     "name": "upper_arm.R",
+     "index": 4,
+     "verts_assigned": 0
+    },
+    {
+     "name": "fore_arm.R",
+     "index": 5,
+     "verts_assigned": 0
+    },
+    {
+     "name": "thigh.L",
+     "index": 6,
+     "verts_assigned": 0
+    },
+    {
+     "name": "shin.L",
+     "index": 7,
+     "verts_assigned": 0
+    },
+    {
+     "name": "foot.L",
+     "index": 8,
+     "verts_assigned": 0
+    },
+    {
+     "name": "thigh.R",
+     "index": 9,
+     "verts_assigned": 0
+    },
+    {
+     "name": "shin.R",
+     "index": 10,
+     "verts_assigned": 0
+    },
+    {
+     "name": "foot.R",
+     "index": 11,
+     "verts_assigned": 0
+    }
+   ]
+  },
+  "pelvis": {
+   "uid": 261,
+   "name": "Cube",
+   "verts": 8,
+   "edges": 12,
+   "polygons": 6,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "vertex_colors": [],
+   "shape_keys": {
+    "count": 0,
+    "names": [],
+    "relative": null
+   },
+   "materials": [
+    "CharMat"
+   ],
+   "custom_split_normals": false,
+   "evaluated": {
+    "verts": 8,
+    "edges": 12,
+    "polygons": 6
+   },
+   "vertex_groups": [
+    {
+     "name": "spine",
+     "index": 0,
+     "verts_assigned": 8
+    },
+    {
+     "name": "chest",
+     "index": 1,
+     "verts_assigned": 0
+    },
+    {
+     "name": "upper_arm.L",
+     "index": 2,
+     "verts_assigned": 0
+    },
+    {
+     "name": "fore_arm.L",
+     "index": 3,
+     "verts_assigned": 0
+    },
+    {
+     "name": "upper_arm.R",
+     "index": 4,
+     "verts_assigned": 0
+    },
+    {
+     "name": "fore_arm.R",
+     "index": 5,
+     "verts_assigned": 0
+    },
+    {
+     "name": "thigh.L",
+     "index": 6,
+     "verts_assigned": 8
+    },
+    {
+     "name": "shin.L",
+     "index": 7,
+     "verts_assigned": 0
+    },
+    {
+     "name": "foot.L",
+     "index": 8,
+     "verts_assigned": 0
+    },
+    {
+     "name": "thigh.R",
+     "index": 9,
+     "verts_assigned": 8
+    },
+    {
+     "name": "shin.R",
+     "index": 10,
+     "verts_assigned": 0
+    },
+    {
+     "name": "foot.R",
+     "index": 11,
+     "verts_assigned": 0
+    }
+   ]
+  },
+  "shin.L": {
+   "uid": 285,
+   "name": "Cube.003",
+   "verts": 8,
+   "edges": 12,
+   "polygons": 6,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "vertex_colors": [],
+   "shape_keys": {
+    "count": 0,
+    "names": [],
+    "relative": null
+   },
+   "materials": [
+    "CharMat"
+   ],
+   "custom_split_normals": false,
+   "evaluated": {
+    "verts": 8,
+    "edges": 12,
+    "polygons": 6
+   },
+   "vertex_groups": [
+    {
+     "name": "spine",
+     "index": 0,
+     "verts_assigned": 0
+    },
+    {
+     "name": "chest",
+     "index": 1,
+     "verts_assigned": 0
+    },
+    {
+     "name": "upper_arm.L",
+     "index": 2,
+     "verts_assigned": 0
+    },
+    {
+     "name": "fore_arm.L",
+     "index": 3,
+     "verts_assigned": 0
+    },
+    {
+     "name": "upper_arm.R",
+     "index": 4,
+     "verts_assigned": 0
+    },
+    {
+     "name": "fore_arm.R",
+     "index": 5,
+     "verts_assigned": 0
+    },
+    {
+     "name": "thigh.L",
+     "index": 6,
+     "verts_assigned": 4
+    },
+    {
+     "name": "shin.L",
+     "index": 7,
+     "verts_assigned": 8
+    },
+    {
+     "name": "foot.L",
+     "index": 8,
+     "verts_assigned": 4
+    },
+    {
+     "name": "thigh.R",
+     "index": 9,
+     "verts_assigned": 0
+    },
+    {
+     "name": "shin.R",
+     "index": 10,
+     "verts_assigned": 0
+    },
+    {
+     "name": "foot.R",
+     "index": 11,
+     "verts_assigned": 0
+    }
+   ]
+  },
+  "shin.R": {
+   "uid": 309,
+   "name": "Cube.006",
+   "verts": 8,
+   "edges": 12,
+   "polygons": 6,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "vertex_colors": [],
+   "shape_keys": {
+    "count": 0,
+    "names": [],
+    "relative": null
+   },
+   "materials": [
+    "CharMat"
+   ],
+   "custom_split_normals": false,
+   "evaluated": {
+    "verts": 8,
+    "edges": 12,
+    "polygons": 6
+   },
+   "vertex_groups": [
+    {
+     "name": "spine",
+     "index": 0,
+     "verts_assigned": 0
+    },
+    {
+     "name": "chest",
+     "index": 1,
+     "verts_assigned": 0
+    },
+    {
+     "name": "upper_arm.L",
+     "index": 2,
+     "verts_assigned": 0
+    },
+    {
+     "name": "fore_arm.L",
+     "index": 3,
+     "verts_assigned": 0
+    },
+    {
+     "name": "upper_arm.R",
+     "index": 4,
+     "verts_assigned": 0
+    },
+    {
+     "name": "fore_arm.R",
+     "index": 5,
+     "verts_assigned": 0
+    },
+    {
+     "name": "thigh.L",
+     "index": 6,
+     "verts_assigned": 0
+    },
+    {
+     "name": "shin.L",
+     "index": 7,
+     "verts_assigned": 0
+    },
+    {
+     "name": "foot.L",
+     "index": 8,
+     "verts_assigned": 0
+    },
+    {
+     "name": "thigh.R",
+     "index": 9,
+     "verts_assigned": 4
+    },
+    {
+     "name": "shin.R",
+     "index": 10,
+     "verts_assigned": 8
+    },
+    {
+     "name": "foot.R",
+     "index": 11,
+     "verts_assigned": 4
+    }
+   ]
+  },
+  "thigh.L": {
+   "uid": 277,
+   "name": "Cube.002",
+   "verts": 8,
+   "edges": 12,
+   "polygons": 6,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "vertex_colors": [],
+   "shape_keys": {
+    "count": 0,
+    "names": [],
+    "relative": null
+   },
+   "materials": [
+    "CharMat"
+   ],
+   "custom_split_normals": false,
+   "evaluated": {
+    "verts": 8,
+    "edges": 12,
+    "polygons": 6
+   },
+   "vertex_groups": [
+    {
+     "name": "spine",
+     "index": 0,
+     "verts_assigned": 0
+    },
+    {
+     "name": "chest",
+     "index": 1,
+     "verts_assigned": 0
+    },
+    {
+     "name": "upper_arm.L",
+     "index": 2,
+     "verts_assigned": 0
+    },
+    {
+     "name": "fore_arm.L",
+     "index": 3,
+     "verts_assigned": 0
+    },
+    {
+     "name": "upper_arm.R",
+     "index": 4,
+     "verts_assigned": 0
+    },
+    {
+     "name": "fore_arm.R",
+     "index": 5,
+     "verts_assigned": 0
+    },
+    {
+     "name": "thigh.L",
+     "index": 6,
+     "verts_assigned": 8
+    },
+    {
+     "name": "shin.L",
+     "index": 7,
+     "verts_assigned": 4
+    },
+    {
+     "name": "foot.L",
+     "index": 8,
+     "verts_assigned": 0
+    },
+    {
+     "name": "thigh.R",
+     "index": 9,
+     "verts_assigned": 0
+    },
+    {
+     "name": "shin.R",
+     "index": 10,
+     "verts_assigned": 0
+    },
+    {
+     "name": "foot.R",
+     "index": 11,
+     "verts_assigned": 0
+    }
+   ]
+  },
+  "thigh.R": {
+   "uid": 301,
+   "name": "Cube.005",
+   "verts": 8,
+   "edges": 12,
+   "polygons": 6,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "vertex_colors": [],
+   "shape_keys": {
+    "count": 0,
+    "names": [],
+    "relative": null
+   },
+   "materials": [
+    "CharMat"
+   ],
+   "custom_split_normals": false,
+   "evaluated": {
+    "verts": 8,
+    "edges": 12,
+    "polygons": 6
+   },
+   "vertex_groups": [
+    {
+     "name": "spine",
+     "index": 0,
+     "verts_assigned": 0
+    },
+    {
+     "name": "chest",
+     "index": 1,
+     "verts_assigned": 0
+    },
+    {
+     "name": "upper_arm.L",
+     "index": 2,
+     "verts_assigned": 0
+    },
+    {
+     "name": "fore_arm.L",
+     "index": 3,
+     "verts_assigned": 0
+    },
+    {
+     "name": "upper_arm.R",
+     "index": 4,
+     "verts_assigned": 0
+    },
+    {
+     "name": "fore_arm.R",
+     "index": 5,
+     "verts_assigned": 0
+    },
+    {
+     "name": "thigh.L",
+     "index": 6,
+     "verts_assigned": 0
+    },
+    {
+     "name": "shin.L",
+     "index": 7,
+     "verts_assigned": 0
+    },
+    {
+     "name": "foot.L",
+     "index": 8,
+     "verts_assigned": 0
+    },
+    {
+     "name": "thigh.R",
+     "index": 9,
+     "verts_assigned": 8
+    },
+    {
+     "name": "shin.R",
+     "index": 10,
+     "verts_assigned": 4
+    },
+    {
+     "name": "foot.R",
+     "index": 11,
+     "verts_assigned": 0
+    }
+   ]
+  },
+  "torso": {
+   "uid": 269,
+   "name": "Cube.001",
+   "verts": 8,
+   "edges": 12,
+   "polygons": 6,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "vertex_colors": [],
+   "shape_keys": {
+    "count": 0,
+    "names": [],
+    "relative": null
+   },
+   "materials": [
+    "CharMat"
+   ],
+   "custom_split_normals": false,
+   "evaluated": {
+    "verts": 8,
+    "edges": 12,
+    "polygons": 6
+   },
+   "vertex_groups": [
+    {
+     "name": "spine",
+     "index": 0,
+     "verts_assigned": 8
+    },
+    {
+     "name": "chest",
+     "index": 1,
+     "verts_assigned": 8
+    },
+    {
+     "name": "upper_arm.L",
+     "index": 2,
+     "verts_assigned": 0
+    },
+    {
+     "name": "fore_arm.L",
+     "index": 3,
+     "verts_assigned": 0
+    },
+    {
+     "name": "upper_arm.R",
+     "index": 4,
+     "verts_assigned": 0
+    },
+    {
+     "name": "fore_arm.R",
+     "index": 5,
+     "verts_assigned": 0
+    },
+    {
+     "name": "thigh.L",
+     "index": 6,
+     "verts_assigned": 0
+    },
+    {
+     "name": "shin.L",
+     "index": 7,
+     "verts_assigned": 0
+    },
+    {
+     "name": "foot.L",
+     "index": 8,
+     "verts_assigned": 0
+    },
+    {
+     "name": "thigh.R",
+     "index": 9,
+     "verts_assigned": 0
+    },
+    {
+     "name": "shin.R",
+     "index": 10,
+     "verts_assigned": 0
+    },
+    {
+     "name": "foot.R",
+     "index": 11,
+     "verts_assigned": 0
+    }
+   ]
+  },
+  "upper_arm.L": {
+   "uid": 325,
+   "name": "Cube.008",
+   "verts": 8,
+   "edges": 12,
+   "polygons": 6,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "vertex_colors": [],
+   "shape_keys": {
+    "count": 0,
+    "names": [],
+    "relative": null
+   },
+   "materials": [
+    "CharMat"
+   ],
+   "custom_split_normals": false,
+   "evaluated": {
+    "verts": 8,
+    "edges": 12,
+    "polygons": 6
+   },
+   "vertex_groups": [
+    {
+     "name": "spine",
+     "index": 0,
+     "verts_assigned": 0
+    },
+    {
+     "name": "chest",
+     "index": 1,
+     "verts_assigned": 0
+    },
+    {
+     "name": "upper_arm.L",
+     "index": 2,
+     "verts_assigned": 8
+    },
+    {
+     "name": "fore_arm.L",
+     "index": 3,
+     "verts_assigned": 4
+    },
+    {
+     "name": "upper_arm.R",
+     "index": 4,
+     "verts_assigned": 0
+    },
+    {
+     "name": "fore_arm.R",
+     "index": 5,
+     "verts_assigned": 0
+    },
+    {
+     "name": "thigh.L",
+     "index": 6,
+     "verts_assigned": 0
+    },
+    {
+     "name": "shin.L",
+     "index": 7,
+     "verts_assigned": 0
+    },
+    {
+     "name": "foot.L",
+     "index": 8,
+     "verts_assigned": 0
+    },
+    {
+     "name": "thigh.R",
+     "index": 9,
+     "verts_assigned": 0
+    },
+    {
+     "name": "shin.R",
+     "index": 10,
+     "verts_assigned": 0
+    },
+    {
+     "name": "foot.R",
+     "index": 11,
+     "verts_assigned": 0
+    }
+   ]
+  },
+  "upper_arm.R": {
+   "uid": 341,
+   "name": "Cube.010",
+   "verts": 8,
+   "edges": 12,
+   "polygons": 6,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "vertex_colors": [],
+   "shape_keys": {
+    "count": 0,
+    "names": [],
+    "relative": null
+   },
+   "materials": [
+    "CharMat"
+   ],
+   "custom_split_normals": false,
+   "evaluated": {
+    "verts": 8,
+    "edges": 12,
+    "polygons": 6
+   },
+   "vertex_groups": [
+    {
+     "name": "spine",
+     "index": 0,
+     "verts_assigned": 0
+    },
+    {
+     "name": "chest",
+     "index": 1,
+     "verts_assigned": 0
+    },
+    {
+     "name": "upper_arm.L",
+     "index": 2,
+     "verts_assigned": 0
+    },
+    {
+     "name": "fore_arm.L",
+     "index": 3,
+     "verts_assigned": 0
+    },
+    {
+     "name": "upper_arm.R",
+     "index": 4,
+     "verts_assigned": 8
+    },
+    {
+     "name": "fore_arm.R",
+     "index": 5,
+     "verts_assigned": 4
+    },
+    {
+     "name": "thigh.L",
+     "index": 6,
+     "verts_assigned": 0
+    },
+    {
+     "name": "shin.L",
+     "index": 7,
+     "verts_assigned": 0
+    },
+    {
+     "name": "foot.L",
+     "index": 8,
+     "verts_assigned": 0
+    },
+    {
+     "name": "thigh.R",
+     "index": 9,
+     "verts_assigned": 0
+    },
+    {
+     "name": "shin.R",
+     "index": 10,
+     "verts_assigned": 0
+    },
+    {
+     "name": "foot.R",
+     "index": 11,
+     "verts_assigned": 0
+    }
+   ]
+  }
+ },
+ "rigging": {
+  "WalkRig": {
+   "armature": {
+    "uid": 361,
+    "name": "WalkRig"
+   },
+   "bone_collections": [],
+   "bones": [
+    {
+     "name": "chest",
+     "head": [
+      0.0,
+      0.0,
+      1.3
+     ],
+     "tail": [
+      0.0,
+      0.0,
+      1.5
+     ],
+     "matrix_local": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      1.3,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "parent": "spine",
+     "children": [
+      "head_b",
+      "upper_arm.L",
+      "upper_arm.R"
+     ],
+     "use_deform": true,
+     "hide": false,
+     "collections": [],
+     "constraints": [],
+     "pose_location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pose_rotation_mode": "XYZ",
+     "pose_rotation": [
+      0.0,
+      0.0,
+      0.018541
+     ],
+     "pose_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "lock_ik": {
+      "ik_lin_x": false,
+      "ik_lin_y": false,
+      "ik_lin_z": false,
+      "ik_rot_x": false,
+      "ik_rot_y": false,
+      "ik_rot_z": false
+     },
+     "bone_group": null
+    },
+    {
+     "name": "foot.L",
+     "head": [
+      0.12,
+      0.0,
+      0.08
+     ],
+     "tail": [
+      0.12,
+      0.12,
+      0.02
+     ],
+     "matrix_local": [
+      1.0,
+      0.0,
+      0.0,
+      0.12,
+      0.0,
+      0.89443,
+      0.44721,
+      0.0,
+      0.0,
+      -0.44721,
+      0.89443,
+      0.08,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "parent": "shin.L",
+     "children": [],
+     "use_deform": true,
+     "hide": false,
+     "collections": [],
+     "constraints": [],
+     "pose_location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pose_rotation_mode": "QUATERNION",
+     "pose_rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pose_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "lock_ik": {
+      "ik_lin_x": false,
+      "ik_lin_y": false,
+      "ik_lin_z": false,
+      "ik_rot_x": false,
+      "ik_rot_y": false,
+      "ik_rot_z": false
+     },
+     "bone_group": null
+    },
+    {
+     "name": "foot.R",
+     "head": [
+      -0.12,
+      0.0,
+      0.08
+     ],
+     "tail": [
+      -0.12,
+      0.12,
+      0.02
+     ],
+     "matrix_local": [
+      1.0,
+      0.0,
+      0.0,
+      -0.12,
+      0.0,
+      0.89443,
+      0.44721,
+      0.0,
+      0.0,
+      -0.44721,
+      0.89443,
+      0.08,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "parent": "shin.R",
+     "children": [],
+     "use_deform": true,
+     "hide": false,
+     "collections": [],
+     "constraints": [],
+     "pose_location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pose_rotation_mode": "QUATERNION",
+     "pose_rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pose_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "lock_ik": {
+      "ik_lin_x": false,
+      "ik_lin_y": false,
+      "ik_lin_z": false,
+      "ik_rot_x": false,
+      "ik_rot_y": false,
+      "ik_rot_z": false
+     },
+     "bone_group": null
+    },
+    {
+     "name": "fore_arm.L",
+     "head": [
+      0.28,
+      0.0,
+      1.12
+     ],
+     "tail": [
+      0.28,
+      0.0,
+      0.85
+     ],
+     "matrix_local": [
+      1.0,
+      0.0,
+      0.0,
+      0.28,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      1.12,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "parent": "upper_arm.L",
+     "children": [],
+     "use_deform": true,
+     "hide": false,
+     "collections": [],
+     "constraints": [],
+     "pose_location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pose_rotation_mode": "XYZ",
+     "pose_rotation": [
+      0.188197,
+      0.0,
+      0.0
+     ],
+     "pose_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "lock_ik": {
+      "ik_lin_x": false,
+      "ik_lin_y": false,
+      "ik_lin_z": false,
+      "ik_rot_x": false,
+      "ik_rot_y": false,
+      "ik_rot_z": false
+     },
+     "bone_group": null
+    },
+    {
+     "name": "fore_arm.R",
+     "head": [
+      -0.28,
+      0.0,
+      1.12
+     ],
+     "tail": [
+      -0.28,
+      0.0,
+      0.85
+     ],
+     "matrix_local": [
+      1.0,
+      0.0,
+      0.0,
+      -0.28,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      1.12,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "parent": "upper_arm.R",
+     "children": [],
+     "use_deform": true,
+     "hide": false,
+     "collections": [],
+     "constraints": [],
+     "pose_location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pose_rotation_mode": "XYZ",
+     "pose_rotation": [
+      0.311803,
+      0.0,
+      0.0
+     ],
+     "pose_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "lock_ik": {
+      "ik_lin_x": false,
+      "ik_lin_y": false,
+      "ik_lin_z": false,
+      "ik_rot_x": false,
+      "ik_rot_y": false,
+      "ik_rot_z": false
+     },
+     "bone_group": null
+    },
+    {
+     "name": "head_b",
+     "head": [
+      0.0,
+      0.0,
+      1.5
+     ],
+     "tail": [
+      0.0,
+      0.0,
+      1.75
+     ],
+     "matrix_local": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      1.5,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "parent": "chest",
+     "children": [],
+     "use_deform": false,
+     "hide": false,
+     "collections": [],
+     "constraints": [],
+     "pose_location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pose_rotation_mode": "QUATERNION",
+     "pose_rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pose_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "lock_ik": {
+      "ik_lin_x": false,
+      "ik_lin_y": false,
+      "ik_lin_z": false,
+      "ik_rot_x": false,
+      "ik_rot_y": false,
+      "ik_rot_z": false
+     },
+     "bone_group": null
+    },
+    {
+     "name": "root",
+     "head": [
+      0.0,
+      0.0,
+      0.9
+     ],
+     "tail": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "matrix_local": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.9,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "parent": null,
+     "children": [
+      "spine",
+      "thigh.L",
+      "thigh.R"
+     ],
+     "use_deform": false,
+     "hide": false,
+     "collections": [],
+     "constraints": [],
+     "pose_location": [
+      0.0,
+      0.0,
+      0.012361
+     ],
+     "pose_rotation_mode": "XYZ",
+     "pose_rotation": [
+      0.0,
+      0.0,
+      -0.015451
+     ],
+     "pose_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "lock_ik": {
+      "ik_lin_x": false,
+      "ik_lin_y": false,
+      "ik_lin_z": false,
+      "ik_rot_x": false,
+      "ik_rot_y": false,
+      "ik_rot_z": false
+     },
+     "bone_group": null
+    },
+    {
+     "name": "shin.L",
+     "head": [
+      0.12,
+      0.0,
+      0.45
+     ],
+     "tail": [
+      0.12,
+      0.0,
+      0.08
+     ],
+     "matrix_local": [
+      1.0,
+      0.0,
+      0.0,
+      0.12,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      0.45,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "parent": "thigh.L",
+     "children": [
+      "foot.L"
+     ],
+     "use_deform": true,
+     "hide": false,
+     "collections": [],
+     "constraints": [
+      {
+       "name": "IK",
+       "type": "IK",
+       "mute": false,
+       "props": {
+        "name": "IK",
+        "type": "IK",
+        "is_override_data": false,
+        "owner_space": "WORLD",
+        "target_space": "WORLD",
+        "space_object": null,
+        "space_subtarget": "",
+        "mute": false,
+        "enabled": true,
+        "show_expanded": true,
+        "is_valid": true,
+        "active": true,
+        "influence": 1.0,
+        "error_location": 0.0,
+        "error_rotation": 0.0,
+        "target": {
+         "ref": "ik.foot.L"
+        },
+        "subtarget": "",
+        "iterations": 500,
+        "pole_target": null,
+        "pole_subtarget": "",
+        "pole_angle": 0.0,
+        "weight": 1.0,
+        "orient_weight": 1.0,
+        "chain_count": 2,
+        "use_tail": true,
+        "reference_axis": "BONE",
+        "use_location": true,
+        "lock_location_x": true,
+        "lock_location_y": true,
+        "lock_location_z": true,
+        "use_rotation": false,
+        "lock_rotation_x": true,
+        "lock_rotation_y": true,
+        "lock_rotation_z": true,
+        "use_stretch": true,
+        "ik_type": "COPY_POSE",
+        "limit_mode": "LIMITDIST_INSIDE",
+        "distance": 1.0
+       }
+      }
+     ],
+     "pose_location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pose_rotation_mode": "XYZ",
+     "pose_rotation": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "pose_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "lock_ik": {
+      "ik_lin_x": false,
+      "ik_lin_y": false,
+      "ik_lin_z": false,
+      "ik_rot_x": false,
+      "ik_rot_y": false,
+      "ik_rot_z": false
+     },
+     "bone_group": null
+    },
+    {
+     "name": "shin.R",
+     "head": [
+      -0.12,
+      0.0,
+      0.45
+     ],
+     "tail": [
+      -0.12,
+      0.0,
+      0.08
+     ],
+     "matrix_local": [
+      1.0,
+      0.0,
+      0.0,
+      -0.12,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      0.45,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "parent": "thigh.R",
+     "children": [
+      "foot.R"
+     ],
+     "use_deform": true,
+     "hide": false,
+     "collections": [],
+     "constraints": [
+      {
+       "name": "IK",
+       "type": "IK",
+       "mute": false,
+       "props": {
+        "name": "IK",
+        "type": "IK",
+        "is_override_data": false,
+        "owner_space": "WORLD",
+        "target_space": "WORLD",
+        "space_object": null,
+        "space_subtarget": "",
+        "mute": false,
+        "enabled": true,
+        "show_expanded": true,
+        "is_valid": true,
+        "active": true,
+        "influence": 1.0,
+        "error_location": 0.0,
+        "error_rotation": 0.0,
+        "target": {
+         "ref": "ik.foot.R"
+        },
+        "subtarget": "",
+        "iterations": 500,
+        "pole_target": null,
+        "pole_subtarget": "",
+        "pole_angle": 0.0,
+        "weight": 1.0,
+        "orient_weight": 1.0,
+        "chain_count": 2,
+        "use_tail": true,
+        "reference_axis": "BONE",
+        "use_location": true,
+        "lock_location_x": true,
+        "lock_location_y": true,
+        "lock_location_z": true,
+        "use_rotation": false,
+        "lock_rotation_x": true,
+        "lock_rotation_y": true,
+        "lock_rotation_z": true,
+        "use_stretch": true,
+        "ik_type": "COPY_POSE",
+        "limit_mode": "LIMITDIST_INSIDE",
+        "distance": 1.0
+       }
+      }
+     ],
+     "pose_location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pose_rotation_mode": "XYZ",
+     "pose_rotation": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "pose_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "lock_ik": {
+      "ik_lin_x": false,
+      "ik_lin_y": false,
+      "ik_lin_z": false,
+      "ik_rot_x": false,
+      "ik_rot_y": false,
+      "ik_rot_z": false
+     },
+     "bone_group": null
+    },
+    {
+     "name": "spine",
+     "head": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "tail": [
+      0.0,
+      0.0,
+      1.3
+     ],
+     "matrix_local": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "parent": "root",
+     "children": [
+      "chest"
+     ],
+     "use_deform": true,
+     "hide": false,
+     "collections": [],
+     "constraints": [],
+     "pose_location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pose_rotation_mode": "QUATERNION",
+     "pose_rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pose_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "lock_ik": {
+      "ik_lin_x": false,
+      "ik_lin_y": false,
+      "ik_lin_z": false,
+      "ik_rot_x": false,
+      "ik_rot_y": false,
+      "ik_rot_z": false
+     },
+     "bone_group": null
+    },
+    {
+     "name": "thigh.L",
+     "head": [
+      0.12,
+      0.0,
+      0.85
+     ],
+     "tail": [
+      0.12,
+      0.0,
+      0.45
+     ],
+     "matrix_local": [
+      1.0,
+      0.0,
+      -0.0,
+      0.12,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      0.85,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "parent": "root",
+     "children": [
+      "shin.L"
+     ],
+     "use_deform": true,
+     "hide": false,
+     "collections": [],
+     "constraints": [],
+     "pose_location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pose_rotation_mode": "XYZ",
+     "pose_rotation": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "pose_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "lock_ik": {
+      "ik_lin_x": false,
+      "ik_lin_y": false,
+      "ik_lin_z": false,
+      "ik_rot_x": false,
+      "ik_rot_y": false,
+      "ik_rot_z": false
+     },
+     "bone_group": null
+    },
+    {
+     "name": "thigh.R",
+     "head": [
+      -0.12,
+      0.0,
+      0.85
+     ],
+     "tail": [
+      -0.12,
+      0.0,
+      0.45
+     ],
+     "matrix_local": [
+      1.0,
+      0.0,
+      -0.0,
+      -0.12,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      0.85,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "parent": "root",
+     "children": [
+      "shin.R"
+     ],
+     "use_deform": true,
+     "hide": false,
+     "collections": [],
+     "constraints": [],
+     "pose_location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pose_rotation_mode": "XYZ",
+     "pose_rotation": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "pose_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "lock_ik": {
+      "ik_lin_x": false,
+      "ik_lin_y": false,
+      "ik_lin_z": false,
+      "ik_rot_x": false,
+      "ik_rot_y": false,
+      "ik_rot_z": false
+     },
+     "bone_group": null
+    },
+    {
+     "name": "upper_arm.L",
+     "head": [
+      0.28,
+      0.0,
+      1.45
+     ],
+     "tail": [
+      0.28,
+      0.0,
+      1.12
+     ],
+     "matrix_local": [
+      1.0,
+      0.0,
+      -0.0,
+      0.28,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      1.45,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "parent": "chest",
+     "children": [
+      "fore_arm.L"
+     ],
+     "use_deform": true,
+     "hide": false,
+     "collections": [],
+     "constraints": [],
+     "pose_location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pose_rotation_mode": "XYZ",
+     "pose_rotation": [
+      -0.18541,
+      0.0,
+      0.0
+     ],
+     "pose_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "lock_ik": {
+      "ik_lin_x": false,
+      "ik_lin_y": false,
+      "ik_lin_z": false,
+      "ik_rot_x": false,
+      "ik_rot_y": false,
+      "ik_rot_z": false
+     },
+     "bone_group": null
+    },
+    {
+     "name": "upper_arm.R",
+     "head": [
+      -0.28,
+      0.0,
+      1.45
+     ],
+     "tail": [
+      -0.28,
+      0.0,
+      1.12
+     ],
+     "matrix_local": [
+      1.0,
+      0.0,
+      -0.0,
+      -0.28,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      1.45,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "parent": "chest",
+     "children": [
+      "fore_arm.R"
+     ],
+     "use_deform": true,
+     "hide": false,
+     "collections": [],
+     "constraints": [],
+     "pose_location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "pose_rotation_mode": "XYZ",
+     "pose_rotation": [
+      0.18541,
+      0.0,
+      0.0
+     ],
+     "pose_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "lock_ik": {
+      "ik_lin_x": false,
+      "ik_lin_y": false,
+      "ik_lin_z": false,
+      "ik_rot_x": false,
+      "ik_rot_y": false,
+      "ik_rot_z": false
+     },
+     "bone_group": null
+    }
+   ],
+   "n_bones": 14
+  }
+ },
+ "animation": {
+  "WalkRig": {
+   "action": {
+    "action": {
+     "uid": 401,
+     "name": "WalkRigAction"
+    },
+    "slot_identifier": "OBWalkRig",
+    "fcurves": [
+     {
+      "data_path": "pose.bones[\"root\"].location",
+      "array_index": 0,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "pose.bones[\"root\"].location",
+      "array_index": 1,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "pose.bones[\"root\"].location",
+      "array_index": 2,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "pose.bones[\"root\"].rotation_euler",
+      "array_index": 0,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "pose.bones[\"root\"].rotation_euler",
+      "array_index": 1,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "pose.bones[\"root\"].rotation_euler",
+      "array_index": 2,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "pose.bones[\"chest\"].rotation_euler",
+      "array_index": 0,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "pose.bones[\"chest\"].rotation_euler",
+      "array_index": 1,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "pose.bones[\"chest\"].rotation_euler",
+      "array_index": 2,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "pose.bones[\"upper_arm.L\"].rotation_euler",
+      "array_index": 0,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "pose.bones[\"upper_arm.L\"].rotation_euler",
+      "array_index": 1,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "pose.bones[\"upper_arm.L\"].rotation_euler",
+      "array_index": 2,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "pose.bones[\"fore_arm.L\"].rotation_euler",
+      "array_index": 0,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "pose.bones[\"fore_arm.L\"].rotation_euler",
+      "array_index": 1,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "pose.bones[\"fore_arm.L\"].rotation_euler",
+      "array_index": 2,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "pose.bones[\"upper_arm.R\"].rotation_euler",
+      "array_index": 0,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "pose.bones[\"upper_arm.R\"].rotation_euler",
+      "array_index": 1,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "pose.bones[\"upper_arm.R\"].rotation_euler",
+      "array_index": 2,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "pose.bones[\"fore_arm.R\"].rotation_euler",
+      "array_index": 0,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "pose.bones[\"fore_arm.R\"].rotation_euler",
+      "array_index": 1,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "pose.bones[\"fore_arm.R\"].rotation_euler",
+      "array_index": 2,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     }
+    ],
+    "nla_tracks": []
+   }
+  },
+  "ik.foot.L": {
+   "action": {
+    "action": {
+     "uid": 399,
+     "name": "ik.foot.LAction"
+    },
+    "slot_identifier": "OBik.foot.L",
+    "fcurves": [
+     {
+      "data_path": "location",
+      "array_index": 0,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "location",
+      "array_index": 1,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "location",
+      "array_index": 2,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     }
+    ],
+    "nla_tracks": []
+   }
+  },
+  "ik.foot.R": {
+   "action": {
+    "action": {
+     "uid": 400,
+     "name": "ik.foot.RAction"
+    },
+    "slot_identifier": "OBik.foot.R",
+    "fcurves": [
+     {
+      "data_path": "location",
+      "array_index": 0,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "location",
+      "array_index": 1,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     },
+     {
+      "data_path": "location",
+      "array_index": 2,
+      "keys": 60,
+      "extrapolation": "CONSTANT",
+      "modifiers": [],
+      "is_valid": true,
+      "range": [
+       1.0,
+       60.0
+      ]
+     }
+    ],
+    "nla_tracks": []
+   }
+  }
+ }
+}

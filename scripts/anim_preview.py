@@ -111,7 +111,7 @@ def anim_preview_render(params):
         return {"status": "error", "result": {"error": str(ex), "traceback": traceback.format_exc()}}
 
 
-if globals().get("__name__", "__main__") == "__main__":
+if globals().get("__name__") == "__main__":
     import sys
 
     _args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []

@@ -180,6 +180,45 @@
       "notes": [
         "EEVEE rendered headless on this GPU; Cycles fallback wired"
       ]
+    },
+    {
+      "id": "e2e.prototype-walk",
+      "domain": "animation",
+      "file": "examples/build_e2e_character.py",
+      "topic": "E2E: primitive humanoid + IK leg rig + auto weights + 20-frame walk cycle + MP4",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-10-25",
+      "test": "examples/build_e2e_character.py",
+      "notes": [
+        "run: blender -b --python examples/build_e2e_character.py -- examples (self-verifying via build_dump)",
+        "motion proven by f7/f19 stills ~9.4% pixel diff and MP4 visual check",
+        "structural dump alone missed sideways-walk bug; visual check caught it"
+      ]
+    },
+    {
+      "id": "rigging.ik-leg-basics",
+      "domain": "rigging",
+      "file": "examples/build_e2e_character.py",
+      "topic": "IK constraint on pose bone, target empty, chain_count=2, auto weights ARMATURE_AUTO",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-10-25",
+      "test": "examples/build_e2e_character.py::verify",
+      "notes": []
+    },
+    {
+      "id": "notes.name-guard-exec",
+      "domain": "core",
+      "file": "references/bpy-52-notes.md",
+      "topic": "__name__ main-guard pattern must not default to __main__ (MCP exec has no __name__)",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-10-25",
+      "test": "probe (screenshot CLI block fired during MCP exec, E2E session)",
+      "notes": [
+        "correct pattern: globals().get(\"__name__\") == \"__main__\""
+      ]
     }
   ]
 }

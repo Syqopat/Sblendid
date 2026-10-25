@@ -109,7 +109,7 @@ def screenshot_angles_main(argv):
     print(json.dumps(screenshot_angles(out, angles or ("front", "right", "top", "camera")), indent=1))
 
 
-if globals().get("__name__", "__main__") == "__main__":
+if globals().get("__name__") == "__main__":
     import sys
 
     screenshot_angles_main(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])

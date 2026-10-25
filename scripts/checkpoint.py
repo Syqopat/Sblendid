@@ -141,7 +141,7 @@ def cp_restore_last():
                                "in-process wm.open_mainfile resets undo/context"}}
 
 
-if globals().get("__name__", "__main__") == "__main__":
+if globals().get("__name__") == "__main__":
     import sys
 
     _args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []

@@ -63,14 +63,15 @@ def main():
         test = r.get("test", "")
         if test:
             first = test.split()[0]
-            if first.startswith("tests/"):
+            first = first.split("::")[0]  # allow path::function references
+            if first.startswith(("tests/", "examples/")):
                 if not os.path.exists(os.path.join(REPO, first)):
                     problems.append("%s: test file does not exist: %s" % (rid, first))
             elif first == "probe" or first == "install.md":
                 if not r.get("notes"):
                     problems.append("%s: probe/manual test must carry evidence in 'notes'" % rid)
             else:
-                problems.append("%s: test must start with 'tests/', 'probe' or 'install.md': %s" % (rid, test))
+                problems.append("%s: test must start with 'tests/', 'examples/', 'probe' or 'install.md': %s" % (rid, test))
 
     if problems:
         print("FAIL test_manifest: %d problems" % len(problems))

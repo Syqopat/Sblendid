@@ -3,9 +3,7 @@
 *.blend2
 .sblendid/checkpoints/
 tests/output/
-examples/*.mp4
-examples/*.png
-!examples/**/README.md
+examples/*.blend1
 
 # python
 __pycache__/
