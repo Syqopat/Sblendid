@@ -1,0 +1,86 @@
+# Blender 5.2 API notes — verified gotchas & deltas
+
+Every entry here was **observed against the installed build**, not recalled
+from older Blender versions. Each has a `verified:` line naming the test or
+probe that proved it. If an entry fails, flip its manifest status to `stale`.
+
+Target build at last verification: **Blender 5.2.2 LTS** (`bpy.app.version_string`
+= `5.2.2 LTS`, build 2026-09-15, Python 3.14.7).
+
+## Animation — slotted actions (4.4+ system, breaking in 5.2)
+
+- Legacy `action.fcurves` is **gone** in 5.2. `verified: tests/test_scene_dump.py`
+- `anim_data.channelbag(slot)` is **gone** too (4.4-era accessor removed).
+- The working read path in 5.2:
+  ```python
+  slot = obj.animation_data.action_slot          # ActionSlot
+  slot.identifier                                # e.g. "OBCube"
+  slot.name_display                              # e.g. "Cube"  (there is no .name)
+  for layer in action.layers:
+      for strip in layer.strips:
+          for chb in strip.channelbags:          # ActionChannelbag
+              if chb.slot.identifier == slot.identifier:
+                  for fc in chb.fcurves: ...
+  ```
+  `verified: tests/test_scene_dump.py` (fixture keyframes read through this path)
+
+## Bones
+
+- `Bone.roll` is **removed**. Orientation only lives in `bone.matrix` /
+  `bone.matrix_local` (4x4). `verified: tests/test_scene_dump.py`
+- Bone **collections** replace bone groups: `arm.collections.new("name")`,
+  `collection.assign(bone)` — assign the **runtime Bone** (`arm.bones["x"]`),
+  not a stale EditBone; assigning an EditBone after leaving edit mode is a
+  silent no-op. `verified: tests/test_scene_dump.py` (first run dropped it)
+
+## Data model
+
+- `ID.session_uid` exists on datablocks, stable across save/reload **within**
+  a session; changes on Blender restart. Use it as primary key, keep `name`
+  as a record. `verified: tests/test_scene_dump.py`
+- **Zero-user datablocks are not saved**: a created-but-never-referenced
+  datablock (e.g. an image) silently vanishes on `save_as_mainfile`. Give it
+  a user (link it) or `use_fake_user = True`. `verified: tests/test_scene_dump.py`
+- Vertex groups live on the **object** (`obj.vertex_groups`), not the mesh
+  (`Mesh` has no `vertex_groups`). Per-vertex assignments are on
+  `mesh.vertices[i].groups`. `verified: tests/test_scene_dump.py`
+
+## Execution contexts
+
+- Code run via `bpy.app.timers` (the MCP addon's execution path) sees a
+  **restricted context**: `bpy.context.active_object` raises AttributeError.
+  Use `bpy.context.view_layer.objects.active` and
+  `getattr(bpy.context, "window", None)`. `verified: transport spike`
+  (install.md §Runtime notes)
+- The MCP addon's **weak sandbox** blocks four operators in LLM code with
+  helpful errors: `wm.quit_blender`, `wm.read_factory_settings`,
+  `wm.read_factory_userpref`, `wm.read_userpref`. Use
+  `bpy.ops.wm.read_homefile(use_empty=True, use_factory_startup=True)` to get
+  an empty scene. `verified: transport spike`
+
+## Environment
+
+- Add-ons' network access is **off by default** (4.2+ policy). In 5.2 the
+  preference is `bpy.context.preferences.system.use_online_access` — it
+  **moved from `filepaths`**; there is no online-access property on
+  `filepaths` anymore. CLI: `blender --online-mode`.
+  `verified: install.md` (server refused to start until set)
+- `blender -b` (background) **skips add-on autostart** — the MCP bridge server
+  only auto-starts in GUI mode. `verified: install.md`
+- Cosmetic but loud: startup logs an OpenColorIO error (library 2.4.2 cannot
+  load the shipped OCIO config v2.5). Harmless for scripting; color
+  management falls back. `verified: every headless run`
+- System Python == bundled Python (3.14.7) on this machine; `import bpy`
+  outside Blender still fails (ModuleNotFoundError) — scripts must run inside
+  Blender via `-P`, `--python-expr`, or the MCP exec path.
+
+## Sockets / file layout
+
+- Add-on extension installs to
+  `~/.config/blender/5.2/extensions/user_default/mcp/`; module id
+  `bl_ext.user_default.mcp`. `verified: install.md`
+- Bridge protocol: null-byte-delimited JSON over localhost:9876,
+  request `{"type": "execute", "code": ..., "strict_json": bool}`, response
+  `{"status": "ok"|"error", "result": {...}, "stdout"?, "stderr"?}`. Executed
+  code returns data through a `result` dict variable.
+  `verified: transport spike`

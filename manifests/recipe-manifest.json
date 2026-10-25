@@ -1,0 +1,113 @@
+{
+  "$comment": "Sblendid recipe verification record. status: verified|failed|untested|stale. blender_version recorded at verification time from bpy.app.version_string + build_hash. test names the evidence (tests/... or 'probe').",
+  "tool": "sblendid",
+  "schema_version": 1,
+  "environment": {
+    "blender_version": "5.2.2 LTS",
+    "build_hash": "unknown",
+    "build_date": "2026-09-15",
+    "python": "3.14.7",
+    "os": "Nobara Linux (Fedora-based) x86_64"
+  },
+  "recipes": [
+    {
+      "id": "notes.slotted-actions-read",
+      "domain": "animation",
+      "file": "references/bpy-52-notes.md",
+      "topic": "reading fcurves via slotted actions (strip.channelbags)",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-10-25",
+      "test": "tests/test_scene_dump.py",
+      "notes": ["legacy action.fcurves and anim_data.channelbag() both removed in 5.2"]
+    },
+    {
+      "id": "notes.bone-roll-removed",
+      "domain": "rigging",
+      "file": "references/bpy-52-notes.md",
+      "topic": "Bone.roll removed; use matrix_local",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-10-25",
+      "test": "tests/test_scene_dump.py",
+      "notes": []
+    },
+    {
+      "id": "notes.bone-collections",
+      "domain": "rigging",
+      "file": "references/bpy-52-notes.md",
+      "topic": "bone collections replace groups; assign runtime Bone",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-10-25",
+      "test": "tests/test_scene_dump.py",
+      "notes": ["assigning a stale EditBone is a silent no-op"]
+    },
+    {
+      "id": "notes.session-uid",
+      "domain": "core",
+      "file": "references/bpy-52-notes.md",
+      "topic": "ID.session_uid stable in-session",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-10-25",
+      "test": "tests/test_scene_dump.py",
+      "notes": []
+    },
+    {
+      "id": "notes.zero-user-not-saved",
+      "domain": "core",
+      "file": "references/bpy-52-notes.md",
+      "topic": "zero-user datablocks vanish on save",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-10-25",
+      "test": "tests/test_scene_dump.py",
+      "notes": []
+    },
+    {
+      "id": "notes.timer-restricted-context",
+      "domain": "core",
+      "file": "references/bpy-52-notes.md",
+      "topic": "MCP/timer exec context lacks active_object",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-10-25",
+      "test": "probe (transport spike, install.md runtime notes)",
+      "notes": []
+    },
+    {
+      "id": "notes.weak-sandbox-blocklist",
+      "domain": "core",
+      "file": "references/bpy-52-notes.md",
+      "topic": "4 blocked operators + read_homefile alternative",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-10-25",
+      "test": "probe (transport spike)",
+      "notes": []
+    },
+    {
+      "id": "notes.online-access-pref",
+      "domain": "core",
+      "file": "references/bpy-52-notes.md",
+      "topic": "system.use_online_access (moved from filepaths)",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-10-25",
+      "test": "install.md steps 4-6",
+      "notes": []
+    },
+    {
+      "id": "notes.bg-autostart-skip",
+      "domain": "core",
+      "file": "references/bpy-52-notes.md",
+      "topic": "MCP server autostart is GUI-only",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-10-25",
+      "test": "probe (blender -b port never opens)",
+      "notes": []
+    }
+  ]
+}
