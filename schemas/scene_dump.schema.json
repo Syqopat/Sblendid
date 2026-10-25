@@ -1,0 +1,310 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "sblendid/scene_dump.schema.json",
+  "title": "Sblendid scene dump",
+  "description": "Contract for scripts/scene_dump.py output. Identity: session_uid is the primary key (stable within a live Blender session incl. save/reload; changes on Blender restart). name is a record, never the sole key.",
+  "type": "object",
+  "required": ["meta", "summary"],
+  "additionalProperties": false,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["tool", "version", "generated_at", "sections"],
+      "properties": {
+        "tool": {"const": "sblendid scene_dump"},
+        "version": {"const": 1},
+        "generated_at": {"type": "string", "format": "date-time"},
+        "sections": {
+          "type": "array",
+          "items": {"enum": ["objects", "geometry", "modifiers", "rigging", "animation", "diagnostics", "keys"]}
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["blender", "file", "scene", "datablock_counts", "objects_minimal"],
+      "properties": {
+        "blender": {
+          "type": "object",
+          "required": ["version", "version_tuple", "build_hash"],
+          "properties": {
+            "version": {"type": "string"},
+            "version_tuple": {"type": "array", "items": {"type": "integer"}, "minItems": 3},
+            "build_hash": {"type": "string"}
+          }
+        },
+        "file": {
+          "type": "object",
+          "required": ["path", "is_dirty"],
+          "properties": {
+            "path": {"type": "string"},
+            "is_dirty": {"type": "boolean"},
+            "use_fake_user_note": {"type": "string"}
+          }
+        },
+        "scene": {
+          "type": "object",
+          "required": ["name", "engine", "frame_start", "frame_end", "frame_current", "fps", "resolution", "camera", "unit_system"],
+          "properties": {
+            "name": {"type": "string"},
+            "engine": {"type": "string"},
+            "frame_start": {"type": "integer"},
+            "frame_end": {"type": "integer"},
+            "frame_current": {"type": "integer"},
+            "fps": {"type": "number"},
+            "resolution": {"type": "array", "items": {"type": "integer"}, "minItems": 3, "maxItems": 3},
+            "camera": {"$ref": "#/definitions/datablockRef"},
+            "unit_system": {"type": ["string", "null"]}
+          }
+        },
+        "datablock_counts": {"type": "object", "additionalProperties": {"type": "integer"}},
+        "mode": {"type": ["string", "null"]},
+        "active_object": {"$ref": "#/definitions/datablockRef"},
+        "window_available": {"type": "boolean"},
+        "background": {"type": "boolean"},
+        "objects_minimal": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["uid", "name", "type"],
+            "properties": {
+              "uid": {"type": ["integer", "null"]},
+              "name": {"type": "string"},
+              "type": {"type": "string"},
+              "parent": {"type": ["string", "null"]},
+              "visible": {"type": "boolean"}
+            }
+          }
+        }
+      }
+    },
+    "objects": {
+      "type": "object",
+      "description": "Keyed by object name; uid inside each entry is the stable ID.",
+      "additionalProperties": {"$ref": "#/definitions/objectEntry"}
+    },
+    "geometry": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["uid", "name"],
+        "properties": {
+          "uid": {"type": ["integer", "null"]},
+          "name": {"type": "string"}
+        }
+      }
+    },
+    "modifiers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["name", "type", "show_viewport", "show_render", "props"],
+          "properties": {
+            "name": {"type": "string"},
+            "type": {"type": "string"},
+            "show_viewport": {"type": "boolean"},
+            "show_render": {"type": "boolean"},
+            "props": {"type": "object"}
+          }
+        }
+      }
+    },
+    "rigging": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["armature", "bone_collections", "bones", "n_bones"],
+        "properties": {
+          "armature": {"$ref": "#/definitions/datablockRef"},
+          "n_bones": {"type": "integer"},
+          "bone_collections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "children"],
+              "properties": {
+                "name": {"type": "string"},
+                "children": {"type": "array", "items": {"type": "string"}}
+              }
+            }
+          },
+          "bones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "head", "tail", "matrix_local", "parent", "children", "use_deform", "collections", "constraints"],
+              "properties": {
+                "name": {"type": "string"},
+                "head": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+                "tail": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+                "matrix_local": {"type": "array", "items": {"type": "number"}, "minItems": 16, "maxItems": 16},
+                "parent": {"type": ["string", "null"]},
+                "children": {"type": "array", "items": {"type": "string"}},
+                "use_deform": {"type": "boolean"},
+                "hide": {"type": "boolean"},
+                "collections": {"type": "array", "items": {"type": "string"}},
+                "constraints": {"type": "array", "items": {"$ref": "#/definitions/constraintEntry"}},
+                "pose_location": {"type": ["array", "null"], "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+                "pose_rotation_mode": {"type": "string"},
+                "pose_rotation": {"type": ["array", "null"], "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+                "pose_scale": {"type": ["array", "null"], "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+                "bone_group": {"type": ["string", "null"]}
+              }
+            }
+          }
+        }
+      }
+    },
+    "animation": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "action": {"$ref": "#/definitions/actionInfo"},
+          "drivers": {"type": "array", "items": {"$ref": "#/definitions/driverEntry"}}
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "object",
+      "required": ["missing_files", "zero_users", "broken_targets", "linked_libraries"],
+      "properties": {
+        "missing_files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "name", "path"],
+            "properties": {
+              "kind": {"type": "string"},
+              "name": {"type": "string"},
+              "path": {"type": "string"}
+            }
+          }
+        },
+        "zero_users": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}},
+        "broken_targets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["object", "constraint", "type"],
+            "properties": {
+              "object": {"type": "string"},
+              "constraint": {"type": "string"},
+              "type": {"type": "string"}
+            }
+          }
+        },
+        "linked_libraries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "filepath", "relative"],
+            "properties": {
+              "name": {"type": "string"},
+              "filepath": {"type": "string"},
+              "relative": {"type": "boolean"}
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "datablockRef": {
+      "type": ["object", "null"],
+      "required": ["uid", "name"],
+      "properties": {
+        "uid": {"type": ["integer", "null"]},
+        "name": {"type": ["string", "null"]}
+      }
+    },
+    "objectEntry": {
+      "type": "object",
+      "required": ["uid", "name", "type", "location", "rotation_mode", "scale", "parent", "children", "collections", "hide_viewport", "hide_render", "n_modifiers", "n_constraints", "n_materials"],
+      "properties": {
+        "uid": {"type": ["integer", "null"]},
+        "name": {"type": "string"},
+        "type": {"type": "string"},
+        "library": {"type": ["string", "null"]},
+        "location": {"type": ["array", "null"], "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "rotation_mode": {"type": "string"},
+        "rotation_euler": {"type": ["array", "null"], "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "scale": {"type": ["array", "null"], "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "dimensions": {"type": ["array", "null"], "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "parent": {"$ref": "#/definitions/datablockRef"},
+        "parent_type": {"type": "string"},
+        "parent_bone": {"type": ["string", "null"]},
+        "children": {"type": "array", "items": {"$ref": "#/definitions/datablockRef"}},
+        "collections": {"type": "array", "items": {"type": "string"}},
+        "hide_viewport": {"type": "boolean"},
+        "hide_render": {"type": "boolean"},
+        "data": {"$ref": "#/definitions/datablockRef"},
+        "n_modifiers": {"type": "integer"},
+        "n_constraints": {"type": "integer"},
+        "n_materials": {"type": "integer"}
+      }
+    },
+    "constraintEntry": {
+      "type": "object",
+      "required": ["name", "type", "mute", "props"],
+      "properties": {
+        "name": {"type": "string"},
+        "type": {"type": "string"},
+        "mute": {"type": "boolean"},
+        "props": {"type": "object"}
+      }
+    },
+    "actionInfo": {
+      "type": "object",
+      "required": ["action", "slot_identifier", "fcurves", "nla_tracks"],
+      "properties": {
+        "action": {"$ref": "#/definitions/datablockRef"},
+        "slot_identifier": {"type": ["string", "null"]},
+        "fcurves": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["data_path", "array_index", "keys", "extrapolation", "is_valid"],
+            "properties": {
+              "data_path": {"type": "string"},
+              "array_index": {"type": "integer"},
+              "keys": {"type": "integer"},
+              "extrapolation": {"type": "string"},
+              "modifiers": {"type": "array", "items": {"type": "string"}},
+              "is_valid": {"type": "boolean"},
+              "range": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+              "keyframe_points": {"type": "array"}
+            }
+          }
+        },
+        "nla_tracks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "mute", "strips"],
+            "properties": {
+              "name": {"type": "string"},
+              "mute": {"type": "boolean"},
+              "strips": {"type": "array", "items": {"type": "object"}}
+            }
+          }
+        }
+      }
+    },
+    "driverEntry": {
+      "type": "object",
+      "required": ["data_path", "array_index", "type", "variables", "keys"],
+      "properties": {
+        "data_path": {"type": "string"},
+        "array_index": {"type": "integer"},
+        "type": {"type": "string"},
+        "expression": {"type": ["string", "null"]},
+        "use_self": {"type": ["boolean", "null"]},
+        "variables": {"type": "array", "items": {"type": "object"}},
+        "keys": {"type": "integer"}
+      }
+    }
+  }
+}
