@@ -1,62 +1,97 @@
 ---
 name: sblendid
-description: Drive, inspect, rig, animate, and render in Blender 5.2 from ZCode. Use when the user wants anything Blender-related - modeling, rigging, animation, materials, lighting, geometry nodes, rendering, or observing/debugging a .blend scene - through verified bpy recipes, live scene dumps, viewport screenshots, and MP4 animation previews.
+description: Drive, inspect, rig, animate, and render in Blender 5.2 from ZCode. Use when the user wants anything Blender-related - modeling, rigging, animation, materials, lighting, rendering, or observing/debugging a .blend scene - through verified bpy recipes, live scene dumps, viewport screenshots, checkpointed safety, and MP4 animation previews.
 ---
 
 # Sblendid — Blender 5.2 skill for AI agents
 
-Sblendid lets an AI agent work inside a real Blender 5.2 instance: build scenes,
-rig characters, animate, render, and **observe the result** (JSON scene dumps,
-multi-angle viewport screenshots, MP4 animation previews) in a tight
-observe → act → verify loop.
+Work inside a real Blender 5.2 instance in a tight **observe → act → verify**
+loop. Everything listed here is proven by the test suite
+(`tests/run_all.py --live`, all green) or the E2E prototype
+(`examples/`) on **Blender 5.2.2 LTS**.
 
-> **Status: under construction.** Layers become "real" only after their tests
-> pass. Until then this file describes the target, not guaranteed capability.
-> Everything below the `## Verified capabilities` line is written ONLY from
-> what tests have proven — hypothetical features are never listed.
+## 1. Connect
 
-## Layout
+Blender GUI running → the MCP bridge autostarts on localhost:9876 (~4 s).
+ZCode exposes 26 `mcp__blender__*` tools; the core one is
+`execute_blender_code`. Setup + fallbacks: `install.md`.
+No GUI needed? Use headless batch (`scripts/bg_run.py`) — but viewport
+screenshot tools then return errors by design.
 
-| Path | Purpose |
-| --- | --- |
-| `scripts/scene_dump.py` | Scene → JSON (modular sections, stable IDs) |
-| `scripts/screenshot.py` | Multi-angle viewport captures |
-| `scripts/anim_preview.py` | Frame range → MP4 preview |
-| `scripts/checkpoint.py` | Verified save / restore checkpoints |
-| `scripts/bg_run.py` | Headless batch runner (`blender -b`) |
-| `schemas/scene_dump.schema.json` | Contract for scene_dump output |
-| `references/<domain>/` | Verified bpy recipes per domain |
-| `manifests/recipe-manifest.json` | Verification record per recipe |
-| `tests/` | Live vs headless test suite |
+**Exec conventions** (matters for every code you send):
+- Return data via the `result` dict variable (JSON-serializable).
+- Restricted context: use `bpy.context.view_layer.objects.active`, never
+  `bpy.context.active_object`; window via `getattr(bpy.context, "window", None)`.
+- The weak sandbox blocks `wm.quit_blender` / `wm.read_factory_settings` /
+  `wm.read_factory_userpref` / `wm.read_userpref`; empty scene =
+  `bpy.ops.wm.read_homefile(use_empty=True, use_factory_startup=True)`.
+- Standard pattern: send a whole `scripts/*.py` file, then a call line
+  (`result = build_dump(sections=["summary"])`).
 
-## Workflow (target)
+## 2. Decision tree
 
-1. **Ensure transport** — connect to running Blender via MCP (see `install.md`).
-2. **Observe** — `scene_dump.py` (summary first), `screenshot.py`.
-3. **Act** — execute recipes from `references/` (check `status` in the manifest:
-   only trust `verified`).
-4. **Verify** — re-dump the changed section, screenshot, or render an MP4 and
-   actually watch it.
-5. **Checkpoint** — before destructive operations: save + integrity-check
-   via `checkpoint.py`, THEN proceed. On failure: `restore-last`.
+- "What's in this scene?" → **scene_dump** (summary first, deep sections on
+  demand) + **screenshot** if a GUI session is up.
+- "Build/modify something" → recipes in `references/<domain>/` (check
+  `manifests/recipe-manifest.json`: trust only `verified`).
+- Destructive op (delete, clear, overwrite datablocks) → **checkpoint first**
+  (`cp_save`), proceed only on verified `status ok`.
+- "Did my change work?" → re-dump the affected section **and** visual check
+  (stills at extreme poses, MP4 preview, or screenshots). Both. Always.
+- "Show me the animation" → **anim_preview** MP4 → watch it; verify_mp4.
 
-## Safety rules
+## 3. Tools (this repo)
 
-- MCP server binds to localhost only. No external network exposure.
-- Checkpoints protect scene data, NOT against arbitrary Python execution —
-  never pipe untrusted code through the transport.
-- Destructive ops (delete, clear, overwrite datablocks) may not start until
-  the pre-op checkpoint has passed its integrity check.
-- Retention: last 10 checkpoints by default, older ones pruned.
+| Tool | Use | Verify |
+| --- | --- | --- |
+| `scripts/scene_dump.py` | scene → JSON; sections: objects, geometry, modifiers, rigging, animation, diagnostics, keys | `tests/test_scene_dump.py` |
+| `scripts/checkpoint.py` | `cp_save`/`cp_list`/`cp_prune`/`cp_restore_last`; integrity-checked | `tests/test_checkpoint.py` |
+| `scripts/screenshot.py` | multi-angle viewport PNGs (front/back/left/right/top/persp/camera), GUI only | `tests/test_screenshot.py` (LIVE) |
+| `scripts/anim_preview.py` | frame range → H.264 MP4 (EEVEE headless; Cycles fallback) + `verify_mp4` | `tests/test_animation.py` |
+| `scripts/bg_run.py` | headless batch wrapper, no MCP needed | used by whole suite |
 
-## Verified capabilities
+Dump contract: `schemas/scene_dump.schema.json` (identity = `session_uid`;
+summary always present; sections opt-in; diagnostics flags missing files,
+orphans, broken constraint targets).
 
-_(Empty until the first vertical slice passes. Each entry names the test that
-proves it, e.g. "transport exec roundtrip — tests/test_transport.py::test_exec".)_
+## 4. Knowledge base
 
-## Blender environment
+- `references/bpy-52-notes.md` — **read first**: 5.2 breaking changes
+  (slotted actions, Bone.roll removed, `media_type=VIDEO`, restricted exec
+  context, zero-user save trap, online-access pref).
+- `references/rigging/armature-ik.md` — armature, IK, auto weights, bone collections.
+- `references/animation/walk-cycle.md` — keyframe loops, IK-driven walks, slotted-action readback, drivers.
+- `references/modeling/basics.md` — primitives, materials, lights.
+- `references/rendering/video-preview.md` — MP4 flow, verification, pose stills.
+- `references/workflow/observe-act-verify.md` — the loop, checkpoint gating, exec conventions.
+- `examples/` — E2E proof: IK-rigged walking character, reproducible + self-verifying.
 
-- Target: Blender 5.2 LTS (exact `bpy.app.version_string` + build hash recorded
-  in `manifests/recipe-manifest.json` at verification time).
-- Recipe statuses: `verified` / `failed` / `untested` / `stale`.
-- `references/bpy-52-notes.md` collects 5.2 API gotchas and deltas from 4.x.
+Manifest statuses: `verified` / `failed` / `untested` / `stale` — checked by
+`tests/test_manifest.py` (files exist, ids unique, verified entries complete,
+test refs resolve).
+
+## 5. Safety
+
+- MCP executes arbitrary Python in Blender **without guards** — localhost only,
+  never pipe untrusted code through it.
+- Checkpoints protect scene data, not execution. Verified checkpoint BEFORE
+  destructive ops; restore = open the returned path in a fresh process.
+- Retention: last 10 checkpoints (`.sblendid/checkpoints/`).
+- Never expose the bridge port beyond localhost.
+
+## 6. Verified capabilities
+
+Proven by named tests on Blender 5.2.2 LTS (2026-10-25):
+
+- Transport exec roundtrip + reconnect, 26 MCP tools over stdio — `tests/test_transport.py`
+- Scene dump: schema-valid modular JSON with stable `session_uid`, rigging/
+  animation/diagnostics depth — `tests/test_scene_dump.py`
+- Checkpoint: verified save, restore proof in fresh process, retention — `tests/test_checkpoint.py`
+- Animation: keyframe→fcurve readback, headless EEVEE MP4 + ftyp verification — `tests/test_animation.py`
+- Screenshots: multi-angle capture with real view rotation (LIVE) — `tests/test_screenshot.py`
+- Manifest sync: 22 tracked recipes, references resolve — `tests/test_manifest.py`
+- E2E: blocky humanoid, IK leg rig (chain 2), auto weights, 20-frame walk
+  cycle, rendered MP4, visually accepted — `examples/build_e2e_character.py`
+
+Not yet proven (don't claim): geometry nodes authoring, cloth/sim, shape-key
+animation workflows, multi-file linking, UV workflows. Add only with a test.

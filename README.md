@@ -32,7 +32,10 @@ python3 tests/test_transport.py
 
 ## Roadmap
 
-Milestone 1 (vertical slice): connect to Blender 5.2 → create a scene →
-read it as JSON → screenshot → render animation to MP4 → checkpoint
-save/restore. All test-verified. Only after this passes do the reference
-domains get built out.
+**Milestone 1 (vertical slice) — DONE (2026-10-25):** connect to Blender 5.2 →
+create a scene → read it as JSON → screenshot → render animation to MP4 →
+checkpoint save/restore → E2E walking character with IK rig, all test-verified
+(`tests/run_all.py --live`: 6/6 PASS) and visually accepted (`examples/`).
+
+Next candidates (add only with a test, see SKILL.md §6): geometry nodes
+authoring, shape-key animation, cloth/sim, UV workflows, multi-file linking.

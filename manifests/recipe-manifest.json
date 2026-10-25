@@ -219,6 +219,65 @@
       "notes": [
         "correct pattern: globals().get(\"__name__\") == \"__main__\""
       ]
+    },
+    {
+      "id": "ref.rigging-armature-ik",
+      "domain": "rigging",
+      "file": "references/rigging/armature-ik.md",
+      "topic": "armature build, IK targets, auto weights, bone collections, rig inspection",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-10-25",
+      "test": "examples/build_e2e_character.py::verify",
+      "notes": []
+    },
+    {
+      "id": "ref.animation-walk-cycle",
+      "domain": "animation",
+      "file": "references/animation/walk-cycle.md",
+      "topic": "pose-bone keyframe loop, IK-driven walk, slotted-action readback, drivers",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-10-25",
+      "test": "tests/test_scene_dump.py",
+      "notes": [
+        "walk pattern also visually accepted in examples/"
+      ]
+    },
+    {
+      "id": "ref.modeling-basics",
+      "domain": "modeling",
+      "file": "references/modeling/basics.md",
+      "topic": "empty scene, primitives, materials, lights, zero-user trap",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-10-25",
+      "test": "examples/build_e2e_character.py",
+      "notes": []
+    },
+    {
+      "id": "ref.rendering-video-preview",
+      "domain": "rendering",
+      "file": "references/rendering/video-preview.md",
+      "topic": "5.2 media_type=VIDEO flow, MP4 verification, pose stills",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-10-25",
+      "test": "tests/test_animation.py",
+      "notes": []
+    },
+    {
+      "id": "ref.workflow-observe-act-verify",
+      "domain": "workflow",
+      "file": "references/workflow/observe-act-verify.md",
+      "topic": "dump-first, checkpoint gating, dual verification, MCP exec conventions, headless batch",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-10-25",
+      "test": "tests/run_all.py",
+      "notes": [
+        "patterns extracted from the build's own verified pipeline"
+      ]
     }
   ]
 }
