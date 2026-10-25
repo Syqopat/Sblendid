@@ -78,7 +78,9 @@
       "status": "verified",
       "verified_at": "2026-10-25",
       "test": "probe (transport spike, install.md runtime notes)",
-      "notes": []
+      "notes": [
+        "probe: bpy.context.active_object raised AttributeError via MCP exec; view_layer.objects.active worked (spike_client.py run 2026-10-25)"
+      ]
     },
     {
       "id": "notes.weak-sandbox-blocklist",
@@ -89,7 +91,9 @@
       "status": "verified",
       "verified_at": "2026-10-25",
       "test": "probe (transport spike)",
-      "notes": []
+      "notes": [
+        "probe: read_factory_settings call returned RuntimeError with helpful alternative (spike_client.py run 2026-10-25); blocklist read from addon weak_sandbox.py"
+      ]
     },
     {
       "id": "notes.online-access-pref",
@@ -100,7 +104,9 @@
       "status": "verified",
       "verified_at": "2026-10-25",
       "test": "install.md steps 4-6",
-      "notes": []
+      "notes": [
+        "probe: server port never opened until system.use_online_access=True set; filepaths section has no online-access property in 5.2 (install.md steps 4-6)"
+      ]
     },
     {
       "id": "notes.bg-autostart-skip",
@@ -111,7 +117,9 @@
       "status": "verified",
       "verified_at": "2026-10-25",
       "test": "probe (blender -b port never opens)",
-      "notes": []
+      "notes": [
+        "probe: blender -b with enabled+autostart addon never opened port 9876; GUI blender opened it in ~4s; addon __init__.py register() gates on `if not bpy.app.background`"
+      ]
     },
     {
       "id": "notes.video-output-media-type",
