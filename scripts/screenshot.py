@@ -1,14 +1,3 @@
-# Sblendid screenshot — multi-angle viewport captures from a running GUI Blender.
-#
-# GUI-ONLY (needs a real window). Headless runs return status="error".
-# Angles: front | back | left | right | top | persp | camera
-# Writes PNGs: <out_dir>/angle_<name>_<frame>.png
-#
-# Usage via MCP exec:
-#   result = screenshot_angles("/tmp/shots", angles=["front", "top", "camera"])
-# Or CLI in GUI blender console:
-#   import <this module>; screenshot_angles_main(["--out", "/tmp/shots"])
-#
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import os
@@ -64,7 +53,6 @@ def screenshot_angles(out_dir, angles=("front", "right", "top", "camera"),
                 if angle in _ANGLE_AXIS:
                     bpy.ops.view3d.view_axis(type=_ANGLE_AXIS[angle])
                 elif angle == "persp":
-                    # 5.2: view3d.view_perspective fails poll in exec context; set directly
                     region_3d.view_perspective = "PERSP"
                 elif angle == "camera":
                     if scene.camera is None:
@@ -78,7 +66,6 @@ def screenshot_angles(out_dir, angles=("front", "right", "top", "camera"),
                 if os.path.exists(path):
                     written.append(path)
 
-        # restore previous view state
         region_3d.view_perspective = saved_persp
         region_3d.view_rotation = saved_rotation
         region_3d.view_location = saved_location
@@ -87,7 +74,7 @@ def screenshot_angles(out_dir, angles=("front", "right", "top", "camera"),
         if not written:
             return {"status": "error", "result": {"message": "no screenshots captured"}}
         return {"status": "ok", "result": {"shots": written, "dir": out_dir}}
-    except Exception as ex:  # noqa: BLE001
+    except Exception as ex:
         import traceback
         return {"status": "error", "result": {"error": str(ex), "traceback": traceback.format_exc()}}
 

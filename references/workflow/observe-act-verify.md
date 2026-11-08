@@ -1,67 +1,84 @@
-# Workflow recipes — the observe → act → verify loop (Blender 5.2 + MCP)
+# The observe → act → verify loop
 
-Verified patterns from the Sblendid build itself (transport spike → E2E).
+Verified patterns from the Sblendid builds (transport spike, walking character,
+sword, oven, snail rig).
 
-## W1. Connect & sanity-check
+## W1. Connect
 
-Blender GUI must be running (the addon's MCP bridge autostarts on
-localhost:9876 in ~4 s; background mode never autostarts). Then:
+Blender with its interface running; the Blender Lab MCP add-on listens on
+`localhost:9876` about 4 s after start (background Blender never listens).
+Two ways in, same protocol:
 
-- ZCode MCP tools appear as `mcp__blender__*` (26 tools).
-- Raw fallback: null-byte-delimited JSON on port 9876,
-  `{"type": "execute", "code": ..., "strict_json": false}` →
-  `{"status", "result", "stdout", "stderr"}` (see tests/test_transport.py).
+- **MCP tools** (`execute_blender_code` and friends) when the agent session has
+  the server configured.
+- **Direct socket**, no MCP configuration and no session restart:
+  ```bash
+  python3 scripts/blender_client.py --ping
+  python3 scripts/blender_client.py scripts/hardsurface.py my_build.py -c "result = build()"
+  ```
+  Wire format: `{"type": "execute", "code": ..., "strict_json": false}` + NUL,
+  reply JSON + NUL with `status`, `result`, `stdout`, `stderr`.
+  `verified: tests/test_blender_client.py`
 
-## W2. Observe BEFORE acting
+## W2. Observe before acting
 
 ```python
-# via mcp__blender__execute_blender_code, sending scripts/scene_dump.py first:
-result = build_dump(sections=["summary"])              # cheap overview
-result = build_dump(sections=["rigging"])              # before touching a rig
+result = build_dump(sections=["summary"])
+result = build_dump(sections=["rigging"])
 result = build_dump(sections=["animation", "diagnostics"])
 ```
-- `summary` is always present; deep sections are opt-in.
-- Primary key = `session_uid` (stable in-session). Names are records.
-- `diagnostics` catches missing files, zero-user orphans, broken targets.
+`summary` is always present; deep sections are opt-in. `session_uid` is the
+stable key. `diagnostics` reports missing files, orphans and broken targets.
 
-## W3. Checkpoint before destructive ops
+## W3. Checkpoint before destructive operations
 
 ```python
-# send scripts/checkpoint.py content, then:
-result = cp_save(slug="before-retopo")     # save + integrity check (libraries.load)
-# status ok → proceed; status error → DO NOT run the destructive op
-# restore: open the returned path in a fresh Blender process
-result = cp_list()                          # newest first
-result = cp_prune(keep=10)                  # retention
+result = cp_save(slug="before-retopo")
+result = cp_list()
+result = cp_prune(keep=10)
 ```
-Hard rule from SKILL.md: no delete/clear/overwrite before a verified
-checkpoint. verified: tests/test_checkpoint.py
+No delete, clear or overwrite without a checkpoint whose status is `ok`.
+Restore by opening the returned path in a fresh process.
+`verified: tests/test_checkpoint.py`
 
-## W4. Act, then verify BOTH ways
+## W4. Act, then verify both ways
 
-1. **Structural**: re-dump the affected section; assert the expected change
-   (new modifier present, fcurve counts, constraint targets).
-2. **Visual**: render stills at extreme poses / an MP4 preview and actually
-   look at them; or `screenshot_angles` from a GUI session.
-   
-   The E2E build passed every structural check while walking sideways —
-   only the rendered frames exposed it. Never skip step 2.
+1. **Structural:** re-dump or measure (triangles, bounds, weights, ground
+   contact).
+2. **Visual:** screenshots or renders, and look at them. The walking character
+   passed every structural check while walking sideways; the oven door passed
+   its numbers while swinging into the body. Only pictures caught both.
 
-## W5. MCP exec code conventions
+## W5. Exec conventions
 
-- Return data via the `result` dict variable (must stay JSON-serializable;
-  non-serializable values become `repr` strings when `strict_json` is false).
-- Context is restricted: `bpy.context.view_layer.objects.active`, not
+- Return data through the `result` dict (JSON-serialisable; other values come
+  back as `repr` strings when `strict_json` is false).
+- Restricted context: `bpy.context.view_layer.objects.active`, not
   `bpy.context.active_object`; `getattr(bpy.context, "window", None)`.
-- Sending a whole script file + a call line is the standard pattern:
-  `<file content>` + `\nresult = build_dump(sections=["summary"])`.
-- Scripts guard their CLI block with `globals().get("__name__") == "__main__"`
-  (never default it to `"__main__"` — exec namespaces have no `__name__`).
+- Send library files first, then the call line. Scripts guard their command-line
+  block with `globals().get("__name__") == "__main__"`.
+- The weak sandbox blocks `wm.read_factory_settings`; for an empty scene use
+  `bpy.ops.wm.read_homefile(use_empty=True, use_factory_startup=True)`.
 
-## W6. Headless batch (no Blender GUI needed)
+## W6. Viewport screenshots
+
+```python
+set_shading("MATERIAL", "city.exr")
+screenshot("/tmp/front.png", view=(-32, 72, 1.75, (0, 0, 0.44)))
+```
+- `screenshot_area` under `temp_override(window, area)` captures the 3D view as
+  the user sees it. `view = (yaw, pitch, distance, target)`; yaw −30° to −35°
+  with pitch 70° to 75° is a classic 3/4 front view of a −Y-facing asset.
+- Metallic materials render black in Solid mode; use Material Preview.
+- Material Preview compiles shaders the first time: a screenshot taken during
+  compilation is empty or half-shaded. `screenshot` returns
+  `shaders_compiling`; wait and take it again when it is true.
+- `interior.exr` tints everything brown; `city.exr` is neutral.
+
+## W7. Headless batch
 
 ```bash
-.venv/bin/python scripts/bg_run.py scene.blend scripts/scene_dump.py -- --out dump.json --sections all
-blender -b scene.blend -P scripts/anim_preview.py -- --out preview.mp4 --res 50
+python3 scripts/bg_run.py scene.blend scripts/scene_dump.py -- --out dump.json --sections all
+blender -b --factory-startup --python examples/oven/build_oven.py -- /tmp/out
 ```
-verified: bg_run pattern used by the whole test suite
+Everything except screenshots works headless; tests run this way.

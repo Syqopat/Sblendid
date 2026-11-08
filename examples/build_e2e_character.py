@@ -1,14 +1,3 @@
-# E2E prototype: simple humanoid → IK leg rig → auto weights → 48-frame walk
-# cycle → verified dump → MP4 preview. Proves the Sblendid vertical slice.
-#
-# Run (headless):
-#   blender -b --python examples/build_e2e_character.py -- <out_dir>
-#
-# Produces in <out_dir>:
-#   e2e_character.blend   the rigged+animated character
-#   e2e_dump.json         scene_dump (rigging+animation+geometry+modifiers)
-#   e2e_walk_preview.mp4  H.264 preview via anim_preview
-#
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import math
@@ -18,7 +7,7 @@ import sys
 OUT = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "/tmp/sblendid_e2e"
 os.makedirs(OUT, exist_ok=True)
 
-import bpy  # noqa: E402
+import bpy
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "scripts"))
@@ -44,7 +33,6 @@ def build_character():
     mat = bpy.data.materials.new("CharMat")
     mat.use_nodes = True
 
-    # --- meshes
     parts = {
         "pelvis": box("pelvis", (0, 0, 0.92), (0.16, 0.10, 0.08), mat),
         "torso": box("torso", (0, 0, 1.25), (0.14, 0.09, 0.25), mat),
@@ -66,7 +54,6 @@ def build_character():
     head.data.materials.append(mat)
     parts["head"] = head
 
-    # --- armature
     arm_data = bpy.data.armatures.new("WalkRig")
     arm = link(bpy.data.objects.new("WalkRig", arm_data))
     bpy.context.view_layer.objects.active = arm
@@ -95,7 +82,6 @@ def build_character():
         bone("fore_arm.%s" % side, (xa, 0, 1.12), (xa, 0, 0.85), "upper_arm.%s" % side)
     bpy.ops.object.mode_set(mode="OBJECT")
 
-    # IK targets (empties) at the ankles
     targets = {}
     for side in ("L", "R"):
         x = 0.12 if side == "L" else -0.12
@@ -108,7 +94,6 @@ def build_character():
         ik.chain_count = 2
         targets[side] = e
 
-    # auto weights (the "weight paint" step, API form)
     bpy.ops.object.select_all(action="DESELECT")
     for obj in parts.values():
         obj.select_set(True)
@@ -116,8 +101,6 @@ def build_character():
     bpy.context.view_layer.objects.active = arm
     bpy.ops.object.parent_set(type="ARMATURE_AUTO")
 
-    # head bone has no deform; bind head mesh to chest instead (auto did assign
-    # via proximity; force the head mesh onto chest vertex group)
     vg = parts["head"].vertex_groups.get("chest")
     if vg is None:
         vg = parts["head"].vertex_groups.new(name="chest")
@@ -147,7 +130,6 @@ def animate(arm, targets, frames=60, cycle=20):
             ph = t if side == "L" else t + math.pi
             x0 = 0.12 if side == "L" else -0.12
             e = targets[side]
-            # character faces +Y: stride swings along Y, not X
             e.location = (x0, 0.30 * math.sin(ph),
                           0.08 + 0.09 * max(0.0, math.cos(ph)))
             e.keyframe_insert("location", frame=f)
@@ -165,14 +147,12 @@ def animate(arm, targets, frames=60, cycle=20):
             arm.pose.bones["fore_arm.%s" % side].rotation_euler = (0.25 + 0.20 * sgn * math.sin(t), 0, 0)
             arm.pose.bones["fore_arm.%s" % side].keyframe_insert("rotation_euler", frame=f)
 
-    # ground plane
     ground = box("ground", (0, 0, -0.02), (3.0, 3.0, 0.02))
     ground_mat = bpy.data.materials.new("GroundMat")
     ground_mat.use_nodes = True
     ground_mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.35, 0.38, 0.42, 1.0)
     ground.data.materials.append(ground_mat)
 
-    # camera frames the whole character, tracks an aim point
     aim = link(bpy.data.objects.new("CameraAim", None))
     aim.location = (0, 0, 0.95)
     bpy.ops.object.camera_add(location=(2.9, -3.4, 1.7))
@@ -180,7 +160,6 @@ def animate(arm, targets, frames=60, cycle=20):
     track = cam.constraints.new("TRACK_TO")
     track.target = aim
     scene.camera = cam
-    # two suns: key + soft fill so the silhouette reads on both sides
     sun = link(bpy.data.objects.new("Sun", bpy.data.lights.new("Sun", "SUN")))
     sun.location = (3, -2, 4)
     sun.rotation_euler = (0.8, 0.2, 0.6)
@@ -201,16 +180,13 @@ def verify():
     shin_l = next(b for b in rig["bones"] if b["name"] == "shin.L")
     ik = [c for c in shin_l["constraints"] if c["type"] == "IK"]
     assert ik and ik[0]["props"]["chain_count"] == 2 and ik[0]["props"]["target"]["ref"] == "ik.foot.L"
-    # weights landed
     geo = dump["geometry"]
     assert geo["thigh.L"]["vertex_groups"], "thigh.L has no vertex groups"
     assert any(vg["verts_assigned"] > 0 for vg in geo["thigh.L"]["vertex_groups"])
-    # animation on pose bones + IK targets
     anim = dump["animation"]
     ik_fc = anim["ik.foot.L"]["action"]["fcurves"]
     assert any(fc["data_path"] == "location" for fc in ik_fc)
     rig_fc = anim["WalkRig"]["action"]["fcurves"]
-    # thigh/shin are IK-driven (no keyframes on them); FK bones are keyed
     assert any('pose.bones["upper_arm.L"].rotation_euler' in fc["data_path"] for fc in rig_fc), \
         sorted({fc["data_path"] for fc in rig_fc})[:6]
     assert not any('pose.bones["thigh.L"].rotation_euler' in fc["data_path"] for fc in rig_fc), \

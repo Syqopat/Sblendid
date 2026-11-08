@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-# LIVE test: transport roundtrip — raw socket + full MCP stdio chain.
-# Run: .venv/bin/python tests/test_transport.py   (spawns GUI Blender if needed)
-#
-# Mode: LIVE (needs GUI Blender for the addon server; background mode skips
-# addon autostart by design — see references/bpy-52-notes.md).
-
 import json
 import os
 import socket
@@ -72,14 +66,14 @@ def main():
     gui = None
     try:
         with socket.create_connection(("localhost", 9876), timeout=2):
-            print("using already-running Blender")
+            print("SKIP test_transport: a Blender is already listening on 9876; this test only runs against a Blender it starts itself")
+            return 0
     except OSError:
         tmp = tempfile.mkdtemp(prefix="sblendid_tr_")
         gui = subprocess.Popen(["blender"],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         assert wait_port(), "Blender GUI did not open the MCP port in time"
 
-        # 1. exec roundtrip: create → read
         r1 = exec_code(
             "import bpy\n"
             "bpy.ops.wm.read_homefile(use_empty=True, use_factory_startup=True)\n"
@@ -90,12 +84,10 @@ def main():
         assert r1["status"] == "ok", r1
         name, uid = r1["result"]["name"], r1["result"]["uid"]
 
-        # 2. disconnect/reconnect: state persists
         r2 = exec_code("import bpy\nresult = {'names': [o.name for o in bpy.data.objects]}\n")
         assert r2["status"] == "ok" and name in r2["result"]["names"], r2
         print("raw socket exec + reconnect OK (cube uid=%s)" % uid)
 
-        # 3. full MCP stdio chain
         n_tools = mcp_roundtrip(name, uid)
         print("MCP stdio chain OK (%d tools listed)" % n_tools)
         print("PASS test_transport (LIVE)")

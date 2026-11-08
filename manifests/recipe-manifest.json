@@ -278,6 +278,280 @@
       "notes": [
         "patterns extracted from the build's own verified pipeline"
       ]
+    },
+    {
+      "id": "craft.design-brief",
+      "domain": "craft",
+      "file": "references/craft/design-brief.md",
+      "topic": "research the real product, spec sheet, part logic",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_hardsurface.py",
+      "notes": [
+        "oven spec (600x600x850, 18 mm stiles, 3 mm reveal, bottom hinge) built and asserted"
+      ]
+    },
+    {
+      "id": "craft.staged-modeling",
+      "domain": "craft",
+      "file": "references/craft/staged-modeling.md",
+      "topic": "stage table with user stops, moving part tests",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_hardsurface.py",
+      "notes": [
+        "door range of motion asserted: opens flat, clears the drawer"
+      ]
+    },
+    {
+      "id": "craft.quality-bar",
+      "domain": "craft",
+      "file": "references/craft/quality-bar.md",
+      "topic": "checklist of rejected machine-made traits",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "probe",
+      "notes": [
+        "each item comes from a user rejection in a live session (stacked boxes, z-fighting, holes, push-pull crawl)"
+      ]
+    },
+    {
+      "id": "modeling.hs.bounds-builders",
+      "domain": "modeling",
+      "file": "references/modeling/hard-surface.md",
+      "topic": "box_mesh, rounded_prism, cylinder_mesh from world bounds",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_hardsurface.py",
+      "notes": []
+    },
+    {
+      "id": "modeling.hs.live-cutters",
+      "domain": "modeling",
+      "file": "references/modeling/hard-surface.md",
+      "topic": "EXACT booleans with material transfer, hidden cutter collection",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_export.py",
+      "notes": [
+        "evaluated body carries Steel, Dark and Enamel from cutters"
+      ]
+    },
+    {
+      "id": "modeling.hs.notch-not-overlap",
+      "domain": "modeling",
+      "file": "references/modeling/hard-surface.md",
+      "topic": "notch cutter instead of overlapping volumes",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_hardsurface.py",
+      "notes": []
+    },
+    {
+      "id": "modeling.hs.edge-finish",
+      "domain": "modeling",
+      "file": "references/modeling/hard-surface.md",
+      "topic": "Bevel + WeightedNormal kept last in the stack",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_hardsurface.py",
+      "notes": []
+    },
+    {
+      "id": "modeling.hs.tilted-frame",
+      "domain": "modeling",
+      "file": "references/modeling/hard-surface.md",
+      "topic": "sub-assembly placed with one frame matrix",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_hardsurface.py",
+      "notes": []
+    },
+    {
+      "id": "modeling.hs.pivots",
+      "domain": "modeling",
+      "file": "references/modeling/hard-surface.md",
+      "topic": "set_origin on the hinge, parent_keep for children",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_hardsurface.py",
+      "notes": []
+    },
+    {
+      "id": "modeling.organic.seam-merge",
+      "domain": "modeling",
+      "file": "references/modeling/organic-cleanup.md",
+      "topic": "merge glTF seam splits before counting boundaries",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_mesh_repair.py",
+      "notes": []
+    },
+    {
+      "id": "modeling.organic.hole-fill",
+      "domain": "modeling",
+      "file": "references/modeling/organic-cleanup.md",
+      "topic": "iterative hole fill with single-UV fill triangles, normal recalculation",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_mesh_repair.py",
+      "notes": []
+    },
+    {
+      "id": "modeling.organic.islands",
+      "domain": "modeling",
+      "file": "references/modeling/organic-cleanup.md",
+      "topic": "remove small islands after seam merge",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_mesh_repair.py",
+      "notes": []
+    },
+    {
+      "id": "rigging.procedural-weights",
+      "domain": "rigging",
+      "file": "references/rigging/procedural-skinning.md",
+      "topic": "tent weights, polyline projection, 4-influence cap",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_skinning.py",
+      "notes": []
+    },
+    {
+      "id": "rigging.world-pose",
+      "domain": "rigging",
+      "file": "references/rigging/procedural-skinning.md",
+      "topic": "PoseWriter world/inherit deltas solved to matrix_basis",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_skinning.py",
+      "notes": []
+    },
+    {
+      "id": "rigging.disconnected-bones",
+      "domain": "rigging",
+      "file": "references/rigging/procedural-skinning.md",
+      "topic": "build_armature disconnects every bone",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_skinning.py",
+      "notes": []
+    },
+    {
+      "id": "rigging.ground-and-wave",
+      "domain": "rigging",
+      "file": "references/rigging/procedural-skinning.md",
+      "topic": "ground_report and wave_phase measurement",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_skinning.py",
+      "notes": []
+    },
+    {
+      "id": "export.roblox.facing",
+      "domain": "export",
+      "file": "references/export/roblox.md",
+      "topic": "front -Y turned and baked so glTF faces -Z with no node rotation",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_export.py",
+      "notes": []
+    },
+    {
+      "id": "export.roblox.report",
+      "domain": "export",
+      "file": "references/export/roblox.md",
+      "topic": "triangles, studs, evaluated materials per part",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_export.py",
+      "notes": []
+    },
+    {
+      "id": "export.roblox.import-flow",
+      "domain": "export",
+      "file": "references/export/roblox.md",
+      "topic": "Import 3D result: AnimSaves, RBX_ANIMSAVES, Studio-only KeyframeSequenceProvider preview",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "probe",
+      "notes": [
+        "snail rig with Idle/Crawl/Look imported and played in Studio, 2026-11-07"
+      ]
+    },
+    {
+      "id": "workflow.direct-socket",
+      "domain": "workflow",
+      "file": "references/workflow/observe-act-verify.md",
+      "topic": "blender_client.py over the MCP add-on socket, no session restart",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_blender_client.py",
+      "notes": []
+    },
+    {
+      "id": "workflow.viewport-screenshots",
+      "domain": "workflow",
+      "file": "references/workflow/observe-act-verify.md",
+      "topic": "screenshot_area override, Material Preview, shader compile wait",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_blender_client.py",
+      "notes": []
+    },
+    {
+      "id": "notes.connected-bones-ignore-location",
+      "domain": "rigging",
+      "file": "references/bpy-52-notes.md",
+      "topic": "connected bones ignore location keys",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_skinning.py",
+      "notes": []
+    },
+    {
+      "id": "notes.parent-inverse-stale",
+      "domain": "modeling",
+      "file": "references/bpy-52-notes.md",
+      "topic": "update the view layer before computing a parent inverse",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_hardsurface.py",
+      "notes": []
+    },
+    {
+      "id": "notes.gltf-seam-split",
+      "domain": "modeling",
+      "file": "references/bpy-52-notes.md",
+      "topic": "glTF import splits vertices at UV seams",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_mesh_repair.py",
+      "notes": []
     }
   ]
 }

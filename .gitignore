@@ -12,3 +12,9 @@ __pycache__/
 
 # blender
 *.osc
+
+# agent-specific
+.zcode/
+.claude/
+CLAUDE.md
+AGENTS.md

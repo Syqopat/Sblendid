@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-# Sblendid bg_run — headless batch wrapper: blender -b <file> -P <script> -- <args>.
-#
-# Runs from the agent's shell WITHOUT any MCP transport:
-#   .venv/bin/python scripts/bg_run.py scene.blend scripts/scene_dump.py -- --out dump.json --sections all
-# Prints combined stdout; exits non-zero if blender exits non-zero or timeout hits.
-#
 # SPDX-License-Identifier: GPL-3.0-or-later
-
 import os
 import subprocess
 import sys

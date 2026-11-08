@@ -1,41 +1,93 @@
 # Sblendid
 
-A ZCode skill that teaches AI agents Blender 5.2 — modeling, rigging, animation,
-materials, geometry nodes, rendering — with full **observation**: JSON scene dumps,
-multi-angle viewport screenshots, MP4 animation previews, and checkpointed
-safety for every destructive step.
+An agent skill that lets an AI model, repair, rig, animate and export 3D assets
+in **Blender 5.2** the way a professional modeller does: research the real
+object, agree a spec, build it stage by stage in the user's live Blender, and
+prove every stage with screenshots and measurements.
 
-## Architecture (3 layers)
+It works with any agent that can read a skill folder or run a shell command:
+Claude Code, Antigravity, ZCode, Codex and others.
 
-1. **Transport** — official [Blender Lab MCP server](https://www.blender.org/lab/mcp-server):
-   an add-on inside a running Blender + MCP config in ZCode. All Sblendid
-   scripts are plain Python that run inside Blender, so they work over any
-   pipe (official MCP → community blender-mcp → custom bridge → `blender -b`).
-2. **Knowledge** — `references/<domain>/` recipes, each verified against the
-   installed Blender build and tracked in `manifests/recipe-manifest.json`
-   (`verified` / `failed` / `untested` / `stale`).
-3. **Observation** — `scripts/` + `schemas/`: the observe → act → verify loop.
+## What it gives an agent
 
-## Install
+- **A modeller's process.** Design brief, spec sheet, staged modelling with an
+  approval stop after every stage, and a quality bar built from real
+  rejections.
+- **Live control of Blender.** Through the official Blender Lab MCP add-on,
+  either as MCP tools or through a small socket client that needs no agent
+  configuration.
+- **Libraries that run inside Blender.**
+  - Hard surface: bounds-based builders, live boolean cutters with material
+    transfer, edge finishing, pivots.
+  - Mesh repair: seam merge, hole filling, normals, islands.
+  - Computed skin weights and world-space posing.
+  - Engine export with a Roblox report.
+- **Observation.** JSON scene dumps, viewport screenshots, MP4 animation
+  previews and verified checkpoints before destructive steps.
+- **A verified knowledge base.** Every recipe is tracked in
+  `manifests/recipe-manifest.json` with the test or evidence that proves it on
+  the installed Blender build.
 
-See [`install.md`](install.md).
+## Layout
 
-## Development
-
-```bash
-# headless test suite (no MCP needed)
-python3 tests/test_scene_dump.py
-
-# live transport tests (requires Blender + MCP running)
-python3 tests/test_transport.py
+```
+SKILL.md                 Entry point the agent reads
+install.md               Skill linking and Blender connection
+scripts/                 Libraries and tools (run inside Blender unless noted)
+references/
+├── bpy-52-notes.md      Blender 5.2 API changes and production gotchas
+├── craft/               Design brief, staged modelling, quality bar
+├── modeling/            Hard surface, bmesh editing, organic cleanup, game export
+├── rigging/             IK armatures, procedural skinning and posing
+├── animation/           Walk cycles and keyframe loops
+├── rendering/           MP4 previews
+├── export/              Roblox
+└── workflow/            Observe, act, verify
+examples/
+├── oven/                Hard-surface appliance with a working door
+├── build_sword.py       bmesh modelling, atlas texture, FBX
+└── build_e2e_character.py  IK-rigged walking character
+manifests/               Recipe verification record
+schemas/                 Scene dump JSON schema
+tests/                   Headless and live test suite
 ```
 
-## Roadmap
+## Quick start
 
-**Milestone 1 (vertical slice) — DONE (2026-10-25):** connect to Blender 5.2 →
-create a scene → read it as JSON → screenshot → render animation to MP4 →
-checkpoint save/restore → E2E walking character with IK rig, all test-verified
-(`tests/run_all.py --live`: 6/6 PASS) and visually accepted (`examples/`).
+1. Link the skill into your agent (see [`install.md`](install.md)).
+2. Start Blender with its interface and the Blender Lab MCP add-on enabled.
+3. Check the connection:
+   ```bash
+   python3 scripts/blender_client.py --ping
+   ```
+4. Ask your agent for an asset. It will ask a few design questions, show a
+   spec, and build the model stage by stage in your Blender.
 
-Next candidates (add only with a test, see SKILL.md §6): geometry nodes
-authoring, shape-key animation, cloth/sim, UV workflows, multi-file linking.
+Build the example oven headless:
+
+```bash
+blender -b --factory-startup --python examples/oven/build_oven.py -- /tmp/oven
+```
+
+## Tests
+
+```bash
+python3 tests/run_all.py          # headless suite
+python3 tests/run_all.py --live   # plus tests against a running Blender
+```
+
+## Requirements
+
+- Blender 5.2 LTS
+- Python 3.10 or newer for the shell tools
+- Blender Lab MCP add-on for live work
+
+## Status
+
+Verified on Blender 5.2.2 LTS. Not yet covered: geometry nodes authoring, cloth
+and simulations, shape key workflows, multi-file linking and automatic UV
+unwrapping.
+
+## License
+
+Released under the [GNU General Public License v3.0 or later](LICENSE) (GPL-3.0-or-later).

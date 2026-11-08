@@ -1,13 +1,3 @@
-# Sblendid anim_preview — frame range → MP4 preview, headless-friendly.
-#
-# Renders the scene's animation to an H.264 MP4 using Blender's built-in
-# FFMPEG. Works headless:  blender -b scene.blend -P anim_preview.py -- \
-#   --out preview.mp4 [--start 1] [--end 48] [--step 1] [--res 50] [--samples 32]
-# Via MCP exec: set the params then call anim_preview_render(params_dict).
-#
-# Output contract: on success result includes the path; the caller MUST verify
-# the file (exists, size, mp4 magic bytes) — tests do this via file inspection.
-#
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import json
@@ -51,7 +41,6 @@ def anim_preview_render(params):
         scene.frame_end = end
 
         r = scene.render
-        # 5.2 API: video output requires media_type=VIDEO first, which unlocks FFMPEG
         r.image_settings.media_type = "VIDEO"
         r.image_settings.file_format = "FFMPEG"
         r.ffmpeg.format = "MPEG4"
@@ -81,7 +70,6 @@ def anim_preview_render(params):
             scene.cycles.samples = saved_samples
             scene.cycles.use_adaptive_sampling = saved_use
 
-        # Blender appends frame range to animation output: strip it back
         produced = None
         base = r.filepath
         candidates = [base + ".mp4", base + "0001-{:04d}.mp4".format(end),
@@ -91,7 +79,6 @@ def anim_preview_render(params):
                 produced = cand
                 break
         if produced is None:
-            # search the output dir for the newest mp4
             d = os.path.dirname(base) or "."
             mp4s = [os.path.join(d, f) for f in os.listdir(d) if f.endswith(".mp4")]
             if mp4s:
@@ -106,7 +93,7 @@ def anim_preview_render(params):
         return {"status": "ok", "result": {"path": os.path.abspath(produced),
                                            "size": info if isinstance(info, int) else None,
                                            "frames": [start, end, int(params.get("step", 1))]}}
-    except Exception as ex:  # noqa: BLE001
+    except Exception as ex:
         import traceback
         return {"status": "error", "result": {"error": str(ex), "traceback": traceback.format_exc()}}
 

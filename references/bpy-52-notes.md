@@ -96,6 +96,29 @@ Target build at last verification: **Blender 5.2.2 LTS** (`bpy.app.version_strin
   "CAMERA"` directly; `view_axis(type=...)` still works via temp_override.
   `verified: tests/test_screenshot.py`
 
+## Mesh / bmesh
+
+- `bpy.ops.mesh.primitive_capsule_add` passes `hasattr` but **fails poll**
+  ("could not be found") at runtime in 5.2. Same class as `view_perspective`.
+  Build capsules from cylinder+sphere or bmesh. `verified: probe`
+- `bm.verts[N]` etc. raise `BMElemSeq: outdated internal index table` unless
+  `bm.verts.ensure_lookup_table()` (and friends) are called after topology
+  changes. `verified: probe`
+- `bmesh.ops.create_cone` / `create_icosphere` return dicts **without a
+  `"faces"` key** (only cube-style ops include it). Derive faces from
+  `v.link_faces`. `verified: probe`
+- `bmesh.ops.bevel` replaces the faces passed in `geom` — held references die
+  (`ReferenceError: BMFace has been removed`). Re-collect by spatial filter
+  after the op. `verified: examples/build_sword.py`
+- `MeshPolygon` has `p.area` (property), not `p.calc_area()`.
+  `MeshPolygon.calc_center_median()` DOES exist as a method. `verified: probe`
+
+## Object / collection
+
+- `Collection.objects.link(obj)` returns **None** (unlike what old snippets
+  assume) — create the object first, then link, keep your own reference.
+  `verified: examples/build_sword.py`
+
 ## Sockets / file layout
 
 - Add-on extension installs to
@@ -106,3 +129,30 @@ Target build at last verification: **Blender 5.2.2 LTS** (`bpy.app.version_strin
   `{"status": "ok"|"error", "result": {...}, "stdout"?, "stderr"?}`. Executed
   code returns data through a `result` dict variable.
   `verified: transport spike`
+
+## Production gotchas (hard-surface, repair, rigging)
+
+- Connected bones (`use_connect = True`) **ignore location keys**: the head is
+  locked to the parent's tail. Any pose that translates a bone silently fails
+  and drags its children. Build rigs with every bone disconnected.
+  `verified: tests/test_skinning.py`
+- `matrix_parent_inverse = parent.matrix_world.inverted()` right after creating
+  or moving the parent uses a stale matrix (identity) and throws the child
+  away. Call `bpy.context.view_layer.update()` first, or use
+  `hardsurface.parent_keep`. `verified: tests/test_hardsurface.py`
+- Boolean modifier, EXACT solver: `material_mode = "TRANSFER"` gives faces
+  created by the cutter the cutter's material. `verified: tests/test_export.py`
+- `export_scene.gltf(export_apply=True)` applies booleans and bevels on export;
+  the material count on the evaluated mesh is what the engine sees.
+  `verified: tests/test_export.py`
+- glTF import splits vertices at every UV seam; merge by distance before any
+  boundary or island count. `verified: tests/test_mesh_repair.py`
+- Principled BSDF inputs in 5.2: `"Emission Color"` and `"Emission Strength"`;
+  transparency via `material.surface_render_method = "BLENDED"`.
+  `verified: tests/test_hardsurface.py`
+- `bpy.ops.screen.screenshot_area` needs `temp_override(window=..., area=...)`
+  on the VIEW_3D area. In Material Preview the first capture after a material
+  change can land mid shader compile and come out empty.
+  `verified: tests/test_blender_client.py` (live session)
+- Metallic materials look black in Solid shading with `color_type =
+  "MATERIAL"`; inspect metal in Material Preview. `verified: probe`

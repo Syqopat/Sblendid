@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-# LIVE test: multi-angle viewport screenshots from a real GUI Blender instance.
-# Run: .venv/bin/python tests/test_screenshot.py
-#
-# Mode: LIVE (spawns a GUI Blender on this machine, talks to it over the
-# addon's localhost:9876 protocol, then closes it). Requires a display.
-
 import base64
 import glob
 import json
@@ -48,6 +42,12 @@ def exec_code(code, port=9876, timeout=60):
 
 
 def main():
+    try:
+        with socket.create_connection(("localhost", 9876), timeout=1):
+            print("SKIP test_screenshot: a Blender is already listening on 9876; this test only runs against a Blender it starts itself")
+            return 0
+    except OSError:
+        pass
     tmp = tempfile.mkdtemp(prefix="sblendid_shot_")
     blend = os.path.join(tmp, "fixture.blend")
     shots_dir = os.path.join(tmp, "shots")
@@ -61,7 +61,6 @@ def main():
     try:
         assert wait_port(), "Blender GUI did not open the MCP port in time"
 
-        # load screenshot.py inside the GUI Blender and call it
         with open(SCREENSHOT, encoding="utf-8") as fh:
             src = fh.read()
         code = (
@@ -70,8 +69,6 @@ def main():
             % shots_dir
         )
         res = exec_code(code)
-        # the executed code sets `result` to an MCP-style dict, so the addon
-        # wraps it once more: res = {"status": "ok", "result": {"status", "result"}}
         inner = res.get("result", {})
         if "shots" not in inner and "status" in inner:
             assert inner["status"] == "ok", json.dumps(inner)[:1500]
@@ -83,7 +80,6 @@ def main():
         for p in shots:
             assert os.path.exists(p) and os.path.getsize(p) > 5000, (p, os.path.getsize(p))
 
-        # sanity: PNG magic + actual image content (not a black frame set)
         with open(shots[0], "rb") as fh:
             assert fh.read(8) == b"\x89PNG\r\n\x1a\n", "not a PNG"
         print("captured:", [os.path.basename(p) for p in shots])
@@ -92,15 +88,15 @@ def main():
         print("angle files differ (view rotation real):", sizes)
 
         print("PASS test_screenshot (LIVE)")
+        return 0
     finally:
         gui.terminate()
         try:
             gui.wait(timeout=10)
         except subprocess.TimeoutExpired:
             gui.kill()
-        # keep artifacts for inspection? no — temp cleanup
         shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

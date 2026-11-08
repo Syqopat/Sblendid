@@ -1,9 +1,4 @@
 #!/usr/bin/env python3
-# Headless test: checkpoint save → integrity → destructive change → restore proof → retention.
-# Run: .venv/bin/python tests/test_checkpoint.py
-#
-# Mode: HEADLESS.
-
 import json
 import os
 import subprocess
@@ -40,7 +35,6 @@ def main():
         blend = os.path.join(tmp, "fixture.blend")
         run(["blender", "-b", "--python", FIXTURE, "--", blend])
 
-        # 1. save a verified checkpoint
         proc = run(["blender", "-b", blend, "-P", CHECKPOINT, "--", "save", "pre-destructive"])
         cp = last_json(proc.stdout)
         assert cp["status"] == "ok", cp
@@ -49,14 +43,12 @@ def main():
         assert cp["result"]["verify"]["shortfalls"] == {} or not cp["result"]["verify"].get("shortfalls"), cp
         print("checkpoint saved + integrity verified:", os.path.basename(path))
 
-        # 2. destructively wipe the scene and save over the main file
         wipe = ("import bpy\n"
                 "for o in list(bpy.data.objects):\n"
                 "    bpy.data.objects.remove(o)\n"
                 "bpy.ops.wm.save_mainfile()\n")
         run(["blender", "-b", blend, "--python-expr", wipe])
 
-        # 3. restore proof: open the checkpoint in a FRESH process → objects are back
         probe = ("import bpy\n"
                  "print({'objects': sorted(o.name for o in bpy.data.objects)})\n")
         proc = run(["blender", "-b", path, "--python-expr", probe])
@@ -67,7 +59,6 @@ def main():
         assert {"Rig", "Block", "Camera", "KeyLight"} <= set(restored["objects"]), restored
         print("restore proof: checkpoint opens with full object set")
 
-        # 4. retention: 12 checkpoints → only newest 10 remain
         for n in range(12):
             run(["blender", "-b", blend, "-P", CHECKPOINT, "--", "save", "ret-%d" % n])
         proc = run(["blender", "-b", blend, "-P", CHECKPOINT, "--", "list"])
@@ -77,7 +68,6 @@ def main():
         assert "ret-11" in names and "ret-0" not in names, names
         print("retention OK: newest 10 kept (12 created)")
 
-        # 5. restore-last returns newest path
         proc = run(["blender", "-b", blend, "-P", CHECKPOINT, "--", "restore-last"])
         rl = last_json(proc.stdout)
         assert rl["status"] == "ok" and "ret-11" in rl["result"]["path"], rl

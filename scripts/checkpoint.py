@@ -1,22 +1,3 @@
-# Sblendid checkpoint — verified save/restore points for destructive operations.
-#
-# Runs INSIDE Blender (MCP exec or -P). Naming:
-#   checkpoint_NNNN_<YYYYmmdd_HHMMSS>_<slug>.blend   in  <blend_dir>/.sblendid/checkpoints/
-# (headless runs without a saved blend use the CWD instead)
-#
-# Policy (SKILL.md): a destructive operation may not start until the pre-op
-# checkpoint has passed its integrity check (save → reopen via libraries.load
-# → compare object/material counts). Retention: keep the newest N (default 10).
-#
-# Usage via MCP:
-#   result = cp_save(slug="before-ik-rig")          # save + integrity check
-#   result = cp_list()                              # newest first
-#   result = cp_prune(keep=10)                      # retention
-#   # restore: OPEN the returned path in a fresh Blender process (recommended):
-#   #   blender <path>            (GUI)
-#   #   blender -b <path> ...     (headless)
-#   # wm.open_mainfile works in-process but resets undo/context mid-session.
-#
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import json
@@ -40,7 +21,6 @@ def _checkpoint_dir():
 def _snapshot_counts():
     import bpy
 
-    # same attrs cp_verify_file reads back via libraries.load
     return {attr: len(getattr(bpy.data, attr)) for attr in
             ("objects", "meshes", "materials", "armatures", "actions", "images")
             if getattr(bpy.data, attr) is not None}
@@ -63,10 +43,9 @@ def cp_verify_file(filepath, expected_counts):
         with bpy.data.libraries.load(filepath, link=False, relative=False) as (src, _dst):
             for attr in ("objects", "meshes", "materials", "armatures", "actions", "images"):
                 seen[attr] = len(getattr(src, attr) or [])
-    except Exception as ex:  # noqa: BLE001
+    except Exception as ex:
         return False, {"error": "checkpoint unreadable: %s" % ex, "path": filepath}
 
-    # saved file legitimately omits zero-user data; compare only where it matters
     diffs = {k: {"expected": expected_counts[k], "seen": seen.get(k, 0)}
              for k in expected_counts
              if expected_counts[k] > 0 and seen.get(k, 0) < expected_counts[k]}
@@ -94,7 +73,7 @@ def cp_save(slug="manual", keep=10):
             return {"status": "ok", "result": {"checkpoint": path, "verify": details,
                                                "pruned": pruned.get("result", {}).get("removed", [])}}
         return {"status": "error", "result": {"checkpoint": path, "verify": details}}
-    except Exception as ex:  # noqa: BLE001
+    except Exception as ex:
         import traceback
         return {"status": "error", "result": {"error": str(ex), "traceback": traceback.format_exc()}}
 
@@ -129,7 +108,6 @@ def cp_prune(keep=10):
     return {"status": "ok", "result": {"removed": removed, "kept": keep}}
 
 
-# restore-last convenience: returns the newest checkpoint path for the caller to open
 def cp_restore_last():
     listing = cp_list()
     cps = listing.get("result", {}).get("checkpoints", [])

@@ -1,9 +1,4 @@
 #!/usr/bin/env python3
-# Headless test: animation render to MP4 + verification.
-# Run: .venv/bin/python tests/test_animation.py
-#
-# Mode: HEADLESS (EEVEE headless via EGL; falls back to Cycles CPU if no GPU ctx).
-
 import json
 import os
 import subprocess
@@ -40,7 +35,6 @@ def main():
         run(["blender", "-b", "--python", FIXTURE, "--", blend])
         assert os.path.exists(blend)
 
-        # 1. try scene engine (EEVEE) headless; fall back to Cycles CPU
         proc = run(["blender", "-b", blend, "-P", PREVIEW, "--",
                     "--out", out_mp4, "--start", "1", "--end", "12", "--res", "25"])
         res = last_json(proc.stdout) if proc.stdout.strip() else {"status": "error", "result": {"message": "no output"}}
@@ -55,13 +49,11 @@ def main():
         produced = res["result"]["path"]
         print("rendered:", os.path.basename(produced), res["result"].get("size"), "bytes")
 
-        # 2. independent verification (not trusting the script's own check)
         ok, info = verify_mp4(produced)
         assert ok, info
         assert os.path.dirname(produced) == tmp or os.path.exists(produced)
         print("verify_mp4: ftyp magic + size OK (%s bytes)" % info)
 
-        # 3. verify a broken file is rejected
         broken = os.path.join(tmp, "broken.mp4")
         with open(broken, "wb") as fh:
             fh.write(b"\x00\x00\x00 garbage not mp4")
@@ -69,7 +61,6 @@ def main():
         assert not ok, "verify_mp4 accepted garbage"
         print("verify_mp4 rejects garbage OK")
 
-        # 4. keyframe→fcurve readback via scene_dump (spot-check the animation section)
         dump_script = os.path.join(REPO, "scripts", "scene_dump.py")
         dump_json = os.path.join(tmp, "dump.json")
         run(["blender", "-b", blend, "-P", dump_script, "--",

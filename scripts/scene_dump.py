@@ -1,19 +1,3 @@
-# Sblendid scene_dump — Blender scene → JSON dump (modular sections, stable IDs).
-#
-# Runs INSIDE Blender, two ways:
-#
-#   headless:  blender -b file.blend -P scene_dump.py -- --out dump.json --sections all
-#   via MCP:   send this whole file as executed code, then call:
-#              result = build_dump(sections=["summary", "rigging"])
-#              (must be the last statement; `result` is the return channel)
-#
-# Sections: summary (always) | objects | geometry | modifiers | rigging |
-#           animation | diagnostics | keys (full keyframe coordinates)
-#
-# Identity: `session_uid` is the primary key (unique per datablock in a live
-# session; persists across save/reload within the session but changes on
-# Blender restart). `name` is kept as a record, never as the sole key.
-#
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import json
@@ -26,12 +10,8 @@ __all__ = ("build_dump", "SECTIONS")
 
 SECTIONS = ("objects", "geometry", "modifiers", "rigging", "animation", "diagnostics", "keys")
 
-# Generic RNA dumping depth guard for nested property groups.
 _MAX_PROP_DEPTH = 3
 
-
-# ---------------------------------------------------------------------------
-# helpers
 
 def _uid(id_data):
     """Return session_uid of a datablock-like object, else None."""
@@ -102,7 +82,7 @@ def _action_info(anim_data, with_keys):
     slot = None
     try:
         slot = anim_data.action_slot
-    except Exception:  # noqa: BLE001  # slot binding may be unset
+    except Exception:
         pass
     info = {
         "action": _ref(action),
@@ -174,7 +154,7 @@ def _rna_props_dump(rna_obj, depth=0):
                     out[prop.identifier] = {"ref": ptr.name}
                 continue
             val = getattr(rna_obj, prop.identifier)
-        except Exception:  # noqa: BLE001  # props can raise during undo etc.
+        except Exception:
             continue
         ptype = prop.type
         try:
@@ -196,14 +176,10 @@ def _rna_props_dump(rna_obj, depth=0):
                 out[prop.identifier] = round(float(val), 5)
             elif ptype == "STRING":
                 out[prop.identifier] = val
-            # else: skip (dynamic enums, timers, etc.)
-        except Exception:  # noqa: BLE001
+        except Exception:
             continue
     return out
 
-
-# ---------------------------------------------------------------------------
-# sections
 
 def _dump_objects(objects):
     out = {}
@@ -257,7 +233,6 @@ def _dump_geometry(depsgraph, objects):
                 "materials": [m.name if m else None for m in data.materials],
                 "custom_split_normals": bool(data.has_custom_normals),
             })
-            # evaluated (modifier-affected) counts
             try:
                 obj_eval = obj.evaluated_get(depsgraph)
                 mesh_eval = obj_eval.to_mesh()
@@ -268,9 +243,8 @@ def _dump_geometry(depsgraph, objects):
                         "polygons": len(mesh_eval.polygons),
                     }
                     obj_eval.to_mesh_clear()
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
-            # vertex group stats (never dump raw weights); groups live on the object
             if obj.vertex_groups and data.vertices and data.vertices[0].groups:
                 stats = []
                 for vg in obj.vertex_groups:
@@ -329,7 +303,6 @@ def _dump_rigging(objects):
                 "name": bone.name,
                 "head": _vec(bone.head_local),
                 "tail": _vec(bone.tail_local),
-                # 5.2: Bone.roll was removed; orientation lives in the matrices
                 "matrix_local": [round(float(v), 5) for row in bone.matrix_local for v in row],
                 "parent": bone.parent.name if bone.parent else None,
                 "children": [c.name for c in bone.children],
@@ -386,7 +359,6 @@ def _dump_animation(objects, with_keys):
             entry["drivers"] = drivers
         if entry:
             out[obj.name] = entry
-    # scene-level: shape key / node tree animation is skipped for now
     return out
 
 
@@ -395,7 +367,6 @@ def _dump_diagnostics(objects):
 
     diagnostics = {"missing_files": [], "zero_users": {}, "broken_targets": [], "linked_libraries": []}
 
-    # missing external files
     for img in bpy.data.images:
         if img.source == "FILE" and img.filepath and not img.packed_file:
             if not os.path.exists(bpy.path.abspath(img.filepath)):
@@ -407,7 +378,6 @@ def _dump_diagnostics(objects):
         if vf.filepath and vf.filepath != "<builtin>" and not os.path.exists(bpy.path.abspath(vf.filepath)):
             diagnostics["missing_files"].append({"kind": "FONT", "name": vf.name, "path": vf.filepath})
 
-    # zero-user datablocks (orphaned data lingers and bloats files)
     for attr in ("objects", "meshes", "materials", "actions", "images", "armatures", "curves", "node_groups"):
         coll = getattr(bpy.data, attr, None)
         if coll is None:
@@ -416,7 +386,6 @@ def _dump_diagnostics(objects):
         if orphans:
             diagnostics["zero_users"][attr] = sorted(orphans)
 
-    # constraints pointing at missing targets
     for obj in objects:
         for pb_con in getattr(obj, "constraints", []):
             if hasattr(pb_con, "target") and pb_con.target is None \
@@ -437,9 +406,6 @@ def _dump_diagnostics(objects):
     ]
     return diagnostics
 
-
-# ---------------------------------------------------------------------------
-# entry points
 
 def _jsonify(value):
     """Recursively normalize to JSON-safe types (bytes → str, odd objects → repr)."""
@@ -576,6 +542,5 @@ def _main(argv):
 
 
 if globals().get("__name__") == "__main__":
-    # `blender -b -P scene_dump.py -- <args>` → args after "--"
     _args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     _main(_args)
