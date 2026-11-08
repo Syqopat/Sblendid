@@ -79,7 +79,8 @@ the target or to choose the camera.
 - Set the player camera from the game itself (camera mode, character height,
   reach): `project --set camera.eye_height=... camera.distance=...`.
 - Score the game's existing assets as references (`ref add`). The target is
-  their median; with no other assets, set it from the brief
+  their median. When the user asks for a different look ("simpler", "more
+  detail") or there are no other assets, translate that into a target yourself
   (`brief --detail-target N --reason ...`).
 - Score from the player's camera (`game` shot) as a player would, against the
   reference images. Off target: bring the model to the target and score again.

@@ -14,8 +14,8 @@ REFERENCE_NOTICE = (
     "Sblendid gives every model a detail score (1-10 with four parts) so all assets of this game sit at the same level. "
     "Scoring is your job alone: never ask the user to score, to set the target or to choose the camera. "
     "Score this game's existing assets as references yourself ('sblendid ref add <Name> --parts ... --images ... --notes ...'), "
-    "judging them from the player's camera. With no other assets yet, set the target from the brief "
-    "('brief --detail-target N --reason ...'). If the project camera is still the default, set it from the game itself "
+    "judging them from the player's camera; their median is the target. Set a target yourself only with no other assets yet, "
+    "or when the user's request asks for a different look (simpler, richer): 'brief --detail-target N --reason ...'. If the project camera is still the default, set it from the game itself "
     "(its camera mode, character height, reach) with 'project --set camera.eye_height=... camera.distance=...'."
 )
 

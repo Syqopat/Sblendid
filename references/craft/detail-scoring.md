@@ -27,9 +27,12 @@ The score is the agent's job alone. Never ask the user to score, to set the
 target or to choose the camera. `sblendid status <Asset>` shows the target and
 where it came from:
 
-1. **References**: the median of the game's existing assets, scored by you.
-2. **Brief**: no other assets yet; you set it from the brief with a reason
-   (`brief --detail-target N --reason ...`).
+1. **Brief**: you set it with a reason (`brief --detail-target N --reason ...`)
+   when the user's request asks for a different look than the references
+   ("simpler", "more detailed") or when there are no other assets yet. You
+   translate the wish into the number; the user never sees the scale.
+2. **References**: otherwise, the median of the game's existing assets, scored
+   by you.
 
 Tolerance is ±1.0 (project setting `detail_tolerance`).
 

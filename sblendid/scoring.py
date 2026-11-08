@@ -60,11 +60,11 @@ def headline(parts):
 def target(project, asset):
     detail = asset.data["detail"]
     refs = project.data.get("references", [])
-    if refs:
-        value = half_steps(statistics.median(r["score"]["headline"] for r in refs))
-        return {"value": value, "source": "references", "references": [r["name"] for r in refs]}
+    median = half_steps(statistics.median(r["score"]["headline"] for r in refs)) if refs else None
     if detail.get("target") is not None:
-        return {"value": detail["target"], "source": "brief", "reason": detail.get("target_reason")}
+        return {"value": detail["target"], "source": "brief", "reason": detail.get("target_reason"), "references_median": median}
+    if refs:
+        return {"value": median, "source": "references", "references": [r["name"] for r in refs]}
     return {"value": None, "source": None}
 
 

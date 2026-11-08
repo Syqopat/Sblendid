@@ -155,7 +155,7 @@ def main():
         assert too_much["score"]["verdict"]["status"] == "too detailed", too_much
         sb.run("ref", "add", "OldCrate", "--parts", "form=6,secondary=7,fine=5,surface=6", "--notes", "reference")
         status = sb.run("status", "Crate")
-        assert status["detail_target"] == {"value": 6.0, "source": "references", "references": ["OldCrate"]}, status["detail_target"]
+        assert status["detail_target"]["value"] == 4.0 and status["detail_target"]["references_median"] == 6.0, status["detail_target"]
 
         point = sb.run("checkpoint", "Crate")
         assert os.path.exists(point["checkpoint"]), point
