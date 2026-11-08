@@ -73,6 +73,12 @@ screenshot("/tmp/front.png", view=(-32, 72, 1.75, (0, 0, 0.44)))
 - Material Preview compiles shaders the first time: a screenshot taken during
   compilation is empty or half-shaded. `screenshot` returns
   `shaders_compiling`; wait and take it again when it is true.
+- One redraw is one sample: glass, shadows and floors come out grainy.
+  `screenshot(..., settle=64)` (the default, and what `sblendid shoot` uses)
+  redraws 64 times so the viewport converges first.
+- A jagged line along a seam in Material Preview can be EEVEE shadow aliasing,
+  not geometry. Confirm with Solid shading and per-object colours before
+  changing the model; `sblendid check --names overlap` finds real z-fighting.
 - `interior.exr` tints everything brown; `city.exr` is neutral.
 
 ## W7. Headless batch

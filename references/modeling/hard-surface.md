@@ -67,3 +67,33 @@ with the 8° panel.
 
 `evaluated_triangles(objects)` counts after modifiers. A detailed appliance at
 this stage is 3–4k triangles; Roblox allows 20k per MeshPart.
+
+## H8. Bevel only the part's own edges
+
+A slotted panel (fan cover, grille) with an angle-limited bevel bevels every
+slot rim too and multiplies the triangle count. When the design wants crisp
+slots and soft outer edges:
+
+```python
+edge_finish(fan, width=0.0012, segments=2, only_base_edges=True)
+```
+It writes `bevel_weight_edge` on the base mesh's sharp edges and switches the
+bevel to `limit_method = "WEIGHT"`; edges the boolean creates have no weight.
+Op form: `sblendid op <Asset> finish object=FanCover only_base_edges=true`.
+Whether slot rims should be soft is a detail-level decision, not a budget one.
+
+## H9. Rods, wires and tube loops
+
+`rod(bm, p0, p1, radius, segments)` builds a capped cylinder between two
+points (rack wires, runners, handle bars). `tube_loop(bm, center, u, v, width,
+height, corner, radius)` sweeps a round profile along a rounded rectangle
+(door gaskets, rack frames). Op form: `primitive kind=rod points=[...]` and
+`primitive kind=loop loop={...}`. Exempt them from edge finish with
+`finish mode=none reason="round tube"`; bevel their cap edges only if the ends
+are visible.
+
+## H10. Glass
+
+Window and inner door glass are separate parts with a transparent material and
+no shadow casting (`op shading cast_shadow=false`); recess them 0.5 mm into a
+pocket so they never share a plane with the frame.

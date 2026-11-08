@@ -1,50 +1,54 @@
 # Staged modelling with the user in the loop
 
 Work the way a modeller works: one stage at a time, each ending with pictures
-and a question. The user watches the live Blender; stop after every stage and
-wait for approval or changes.
+and a question. Sblendid holds the stage, refuses to advance until its gates are
+open, and logs every step in `.sblendid/assets/<Asset>/steps.jsonl`.
 
-## S0. Scene setup
+## Setup
 
-- Units metric, length unit centimetres, scale 1.0.
-- Collections: `REF_*` (scale references), `COL_<Asset>_Geo`,
-  `COL_<Asset>_Cutters` (hidden), `COL_<Asset>_Blockout` (hidden once replaced).
-- Scale reference: a 1.75 m human (cylinder plus head) and the asset envelope as
-  a wire box.
-- Save to the project's working folder immediately, then after every stage.
-- Pick the modelling front: Blender's front view looks along +Y, so model the
-  front facing −Y and turn it at export time.
+- `sblendid init` once per game, in the folder that holds its models
+  (gitignored in the game repo). Set the player camera:
+  `project --set camera.eye_height=<m> camera.distance=<m>`.
+- `sblendid new <Asset>` then `brief`, then `setup`: the `.blend` is created at
+  `<project>/<Asset>/<Asset>.blend` (or `--blend`), units metric/centimetres,
+  collections `COL_<Asset>_Geo` and the hidden `COL_<Asset>_Cutters`.
+- Model the front facing −Y (Blender's front view); export turns it to −Z.
 
 ## Stages
 
-| Stage | Deliverable | Show the user |
-| --- | --- | --- |
-| 1. Reference and scale | Spec sheet, human reference, envelope box | Envelope next to the human |
-| 2. Blockout | One box per part, correct pivots, moving parts tested | 3/4 view, side view, moving part open |
-| 3. Primary forms | Shell, frames, pockets, real thicknesses, live cutters | 3/4 view and close-up of the busiest area |
-| 4. Secondary forms | Openings, handles, controls, glass, cavities | Same views plus the moving part open |
-| 5. Details | Functional details from the spec sheet | Close-ups of each detail group |
-| 6. Edge treatment | Bevel + WeightedNormal on every hard edge | Close-up in Material Preview |
-| 7. Cleanup | Manifold check, no stray geometry, triangle budget | Numbers, not pictures |
-| 8. UV and materials | Atlas or per-part materials, printed details as textures | Material Preview |
-| 9. Engine prep | Facing, pivots, part split, export, report | The engine report |
+| Stage | Deliverable | Show the user | Commands |
+| --- | --- | --- | --- |
+| brief | purpose, style, size, interaction, detail target | the brief and the target | `new`, `brief`, `ref add` |
+| scale | `.blend` open, human and envelope | envelope next to the human | `setup`, `op reference` |
+| blockout | one primitive per part at true size, pivots, motion tested | 3/4, side, moving part open | `op primitive`, `op origin`, `op motion` |
+| primary | shell, frames, pockets, real thicknesses | 3/4 and the busiest area | `inset`, `extrude`, `loop_cut`, cutters |
+| secondary | openings, handles, controls, glass | same views plus the moving part open | `scale`, `rotate`, `duplicate`, `parent` |
+| details | functional details and printed graphics up to the target | close-ups and the `game` view | `print_texture`, `score` |
+| edges | bevel and weighted normals everywhere, exemptions named | close-ups in Material Preview | `op finish`, `check` |
+| cleanup | closed meshes, no loose parts, normals, engine limits | numbers, not pictures | `check` |
+| materials | materials and UVs | Material Preview, `game` view | `material`, `assign`, `score` |
+| export | GLB facing −Z, previews, engine report | the report and previews | `export` |
 
-## Rules for every stage
+## Ending a stage
 
-- Keep cutters live until export; never apply a boolean to "move on".
-- After each stage: save, take screenshots (see
-  `references/workflow/observe-act-verify.md`), look at them yourself, fix what
-  is wrong, then present.
-- Report honestly: what changed, what you fixed after looking, what still looks
-  wrong to you.
+1. `shoot` the views the stage needs (`open:three_quarter` swings moving parts
+   open for the shot) and look at every image yourself.
+2. Fix what is wrong, shoot again.
+3. `check`, `checkpoint`, and `score` where the stage asks for it.
+4. Show the user: what changed, what you fixed after looking, what still looks
+   wrong to you, and the score against the target.
+5. Only after the user says yes: `approve --note "<their words>"`, then
+   `advance`.
+
+Any op after these steps makes them stale; `status` lists what to redo.
+
+## Rules
+
+- Keep cutters live until export; never apply a boolean to move on.
 - When the user rejects a stage, ask what reads wrong (proportion, structure,
-  material) and go back to the stage where that was decided, usually the brief
-  or the blockout.
-
-## Moving parts
-
-- Put the origin on the real pivot line (`set_origin` in `scripts/hardsurface.py`).
-- Test the full range of motion in stage 2 and again after every stage that
-  adds geometry to the moving part. Check it does not cut into neighbours.
+  material, detail level) and go back to where that was decided.
+- Moving parts: origin on the real pivot line (`op origin`), range tested with
+  `op motion` at blockout and after every stage that adds to them; `check`
+  reports parts that swing through the floor.
 - Children of a moving part (handle, trim, glass) are parented with their world
-  matrix kept (`parent_keep`).
+  matrix kept (`op parent`).

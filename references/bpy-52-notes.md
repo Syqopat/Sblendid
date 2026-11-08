@@ -156,3 +156,28 @@ Target build at last verification: **Blender 5.2.2 LTS** (`bpy.app.version_strin
   `verified: tests/test_blender_client.py` (live session)
 - Metallic materials look black in Solid shading with `color_type =
   "MATERIAL"`; inspect metal in Material Preview. `verified: probe`
+- `bmesh.ops.extrude_face_region` leaves the original faces in place: a pocket
+  extruded inward stays closed by a hidden face (z-fighting with the part in
+  front, non-manifold). Delete the originals afterwards.
+  `verified: tests/test_workflow.py`
+- Adding a custom-data layer (`bm.faces.layers.int.new`) invalidates existing
+  `BMFace` references ("BMesh data of type BMFace has been removed"). Create
+  layers before selecting. `verified: tests/test_workflow.py`
+- `bmesh.ops.inset_region` recreates the selected faces; find the inner faces
+  through a marker layer, not the old references. `verified: tests/test_workflow.py`
+- Replacing `obj.data` drops the materials with the old mesh; copy them across
+  (`hardsurface.swap_mesh`). A cutter that lost its material makes
+  `material_mode = "TRANSFER"` paint its cuts with the target's material.
+  `verified: tests/test_workflow.py`
+- Bevel `limit_method = "WEIGHT"` with `bevel_weight_edge` set on the base
+  mesh bevels only the part's own edges; edges a boolean creates have no weight
+  and stay sharp (`edge_finish(..., only_base_edges=True)`). `verified: probe`
+  (oven fan cover, 2026-11-08)
+- Transparent glass casts dithered shadows in EEVEE and makes surfaces behind it
+  grainy; `obj.visible_shadow = False` on glass (`op shading cast_shadow=false`).
+  `verified: probe` (oven door glass, 2026-11-08)
+- `checkpoint.cp_save` counts only data with users; orphan meshes are never
+  saved, and counting them reported false shortfalls. `verified: tests/test_checkpoint.py`
+- Headless Blender builds may print an OpenColorIO config-version error; renders
+  still work with the built-in fallback, but do not set view transforms such as
+  `"AgX"` in that case. `verified: probe`

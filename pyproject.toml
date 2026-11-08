@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sblendid"
+version = "0.2.0"
+description = "Model game assets in Blender like a professional modeller: staged, scored and managed for any AI agent."
+readme = "README.md"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.10"
+keywords = ["blender", "3d", "modeling", "ai-agent", "mcp", "roblox", "gltf"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Graphics :: 3D Modeling",
+]
+
+[project.scripts]
+sblendid = "sblendid.cli:main"
+sblendid-mcp = "sblendid.mcp_server:main"
+
+[tool.setuptools]
+packages = ["sblendid"]

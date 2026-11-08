@@ -1,92 +1,135 @@
 # Sblendid
 
-An agent skill that lets an AI model, repair, rig, animate and export 3D assets
-in **Blender 5.2** the way a professional modeller does: research the real
-object, agree a spec, build it stage by stage in the user's live Blender, and
-prove every stage with screenshots and measurements.
+Sblendid lets an AI agent model game assets in **Blender 5.2** the way a
+professional modeller does, and keeps the work managed: the agent shapes
+primitives face by face in the user's live Blender, every step is logged, every
+stage ends with checks, pictures and the user's approval, and every asset is
+scored so it matches the detail level of its game.
 
-It works with any agent that can read a skill folder or run a shell command:
+It works with any agent that can run a command or talk to an MCP server:
 Claude Code, Antigravity, ZCode, Codex and others.
 
-## What it gives an agent
+## Why
 
-- **A modeller's process.** Design brief, spec sheet, staged modelling with an
-  approval stop after every stage, and a quality bar built from real
-  rejections.
-- **Live control of Blender.** Through the official Blender Lab MCP add-on,
-  either as MCP tools or through a small socket client that needs no agent
-  configuration.
-- **Libraries that run inside Blender.**
-  - Hard surface: bounds-based builders, live boolean cutters with material
-    transfer, edge finishing, pivots.
-  - Mesh repair: seam merge, hole filling, normals, islands.
-  - Computed skin weights and world-space posing.
-  - Engine export with a Roblox report.
-- **Observation.** JSON scene dumps, viewport screenshots, MP4 animation
-  previews and verified checkpoints before destructive steps.
-- **A verified knowledge base.** Every recipe is tracked in
-  `manifests/recipe-manifest.json` with the test or evidence that proves it on
-  the installed Blender build.
+Agents left alone write throwaway bpy scripts, build models out of stacked
+boxes, and judge them up close in Blender instead of in the game. Sblendid
+replaces that with:
+
+- **A modeller's toolset.** 28 ops: primitives, inset, extrude, loop cuts, face
+  scale/move/rotate, edge bevels, live boolean cutters, edge finish, printed
+  textures, pivots and motion tests. Faces are chosen with readable selectors
+  such as `side:-y and largest` or `extreme:+z`.
+- **Management instead of improvisation.** Ten stages from brief to export.
+  Each stage has gates (fresh screenshots, automatic checks, a checkpoint, a
+  detail score, the user's approval) and Sblendid refuses to advance until they
+  are open.
+- **A detail score per game.** Four parts (form, secondary, fine, surface),
+  1–10, judged from the player's camera against reference assets. The user can
+  score the references; whatever the user asks for always wins.
+- **Automatic checks.** Naming, z-fighting between parts, edge finish, closed
+  meshes, loose geometry, inside-out normals, engine triangle limits,
+  materials, UVs, moving parts that swing through the floor.
+- **An escape hatch with a paper trail.** Custom code is allowed when no op
+  fits, but it is logged with its reason; repeated reasons become new ops.
+- **Engine export.** Headless on a copy of the `.blend`: GLB with the front at
+  −Z for Roblox, engine report and preview renders.
+
+## Quick start
+
+```bash
+# 1. Blender 5.2 with the Blender Lab MCP add-on running (see install.md)
+# 2. In the folder that holds a game's models:
+sblendid init --name MyGame --eye-height 1.6 --distance 2.5
+sblendid new Oven --kind furniture
+sblendid brief Oven --set purpose="kitchen oven" style="realistic" size="60x60x85cm" interaction="door opens" \
+    --detail-target 7 --target-by user
+sblendid approve Oven --note "user approved the brief"
+sblendid advance Oven
+sblendid setup Oven
+sblendid op Oven primitive name=Body kind=cube size=[0.6,0.6,0.805] location=[0,0,0.4325]
+sblendid op Oven inset object=Body "faces=side:-y" thickness=0.018
+sblendid op Oven extrude object=Body faces=last distance=-0.045
+sblendid shoot Oven --views three_quarter,game
+sblendid status Oven
+```
+
+Every command prints JSON with the stage, its gates and what to do next.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `init`, `project --set` | Create a project for a game; player camera, engine limits |
+| `new`, `brief` | Start an asset; record the brief and the detail target |
+| `setup` | Open or create the asset's `.blend` in the live Blender |
+| `ops`, `op` | List ops; run one op live |
+| `shoot` | Settled viewport screenshots: `three_quarter`, `front`, `side`, `back`, `top`, `game`, `open:<view>` |
+| `check`, `checkpoint` | Automatic checks; verified checkpoint |
+| `score`, `ref add/list/remove` | Detail score sheet and record; the game's references |
+| `approve`, `advance`, `status`, `log` | Stage management |
+| `custom`, `custom-report` | Logged escape hatch; tool gaps |
+| `export` | GLB and previews, headless |
+
+The MCP server (`sblendid-mcp`) exposes the same commands as `sblendid_*`
+tools; `sblendid_shoot` returns the screenshots as images.
 
 ## Layout
 
 ```
 SKILL.md                 Entry point the agent reads
-install.md               Skill linking and Blender connection
-scripts/                 Libraries and tools (run inside Blender unless noted)
+install.md               Skill links, CLI, MCP and Blender connection
+bin/                     sblendid and sblendid-mcp launchers
+sblendid/                Manager: projects, stages, scoring, commands, CLI, MCP
+scripts/                 Runtime that runs inside Blender (ops, checks, capture, export, libraries)
 references/
-├── bpy-52-notes.md      Blender 5.2 API changes and production gotchas
-├── craft/               Design brief, staged modelling, quality bar
-├── modeling/            Hard surface, bmesh editing, organic cleanup, game export
+├── craft/               Design brief, staged modelling, detail scoring, quality bar
+├── modeling/            Box modelling, hard surface, bmesh editing, cleanup, game export
 ├── rigging/             IK armatures, procedural skinning and posing
 ├── animation/           Walk cycles and keyframe loops
 ├── rendering/           MP4 previews
 ├── export/              Roblox
 └── workflow/            Observe, act, verify
-examples/
-├── oven/                Hard-surface appliance with a working door
-├── build_sword.py       bmesh modelling, atlas texture, FBX
-└── build_e2e_character.py  IK-rigged walking character
+examples/                Oven, sword, walking character
 manifests/               Recipe verification record
-schemas/                 Scene dump JSON schema
 tests/                   Headless and live test suite
 ```
 
-## Quick start
+## Installation
 
-1. Link the skill into your agent (see [`install.md`](install.md)).
-2. Start Blender with its interface and the Blender Lab MCP add-on enabled.
-3. Check the connection:
-   ```bash
-   python3 scripts/blender_client.py --ping
-   ```
-4. Ask your agent for an asset. It will ask a few design questions, show a
-   spec, and build the model stage by stage in your Blender.
-
-Build the example oven headless:
+See [`install.md`](install.md). In short:
 
 ```bash
-blender -b --factory-startup --python examples/oven/build_oven.py -- /tmp/oven
+ln -sfn "$PWD" ~/.claude/skills/sblendid        # or your agent's skills folder
+ln -sfn "$PWD/bin/sblendid" ~/.local/bin/sblendid
+claude mcp add sblendid --scope user -- "$PWD/bin/sblendid-mcp"
 ```
+
+Or install the package: `pip install .` (provides `sblendid` and `sblendid-mcp`).
 
 ## Tests
 
 ```bash
-python3 tests/run_all.py          # headless suite
-python3 tests/run_all.py --live   # plus tests against a running Blender
+python3 tests/run_all.py          # headless suite, starts its own Blender
+python3 tests/run_all.py --live   # plus read-only tests against a running Blender
 ```
+
+`tests/test_workflow.py` drives the real CLI against a headless Blender that
+speaks the add-on's protocol: a crate is box-modelled, cut, textured, checked,
+scored and exported. Live tests never change the user's open scene.
 
 ## Requirements
 
 - Blender 5.2 LTS
-- Python 3.10 or newer for the shell tools
+- Python 3.10 or newer
 - Blender Lab MCP add-on for live work
+- `jsonschema` for `tests/test_scene_dump.py` (`pip install jsonschema`)
 
 ## Status
 
-Verified on Blender 5.2.2 LTS. Not yet covered: geometry nodes authoring, cloth
-and simulations, shape key workflows, multi-file linking and automatic UV
-unwrapping.
+Verified on Blender 5.2.2 LTS. Ops cover hard-surface and furniture modelling.
+Rigging, mesh repair and animation have libraries and references but no ops yet.
+Not yet covered: geometry nodes authoring, cloth and simulations, shape keys,
+automatic UV unwrapping.
 
 ## License
 

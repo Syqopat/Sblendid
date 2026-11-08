@@ -9,6 +9,9 @@ examples/*.blend1
 __pycache__/
 *.pyc
 .venv/
+*.egg-info/
+build/
+dist/
 
 # blender
 *.osc

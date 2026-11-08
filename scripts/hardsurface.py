@@ -99,6 +99,53 @@ def cylinder_mesh(name, radius, depth, axis, center, segments=24, radius_end=Non
     return _finish(bm, name)
 
 
+def rod(bm, p0, p1, radius, segments=16):
+    p0, p1 = Vector(p0), Vector(p1)
+    axis = p1 - p0
+    rotation = Vector((0, 0, 1)).rotation_difference(axis.normalized()).to_matrix().to_4x4()
+    placement = Matrix.Translation((p0 + p1) / 2) @ rotation
+    return bmesh.ops.create_cone(bm, cap_ends=True, segments=segments, radius1=radius, radius2=radius,
+                                 depth=axis.length, matrix=placement)["verts"]
+
+
+def tube_loop(bm, center, u, v, width, height, corner, radius, corner_segments=12, profile=16):
+    center, u, v = Vector(center), Vector(u), Vector(v)
+    normal = u.cross(v)
+    path = [center + u * a + v * b for a, b in rounded_rect_points(width, height, corner, corner_segments)]
+    count = len(path)
+    rings = []
+    for i, point in enumerate(path):
+        tangent = (path[(i + 1) % count] - path[i - 1]).normalized()
+        out = tangent.cross(normal).normalized()
+        rings.append([bm.verts.new(point + (out * math.cos(a) + normal * math.sin(a)) * radius)
+                      for a in (2 * math.pi * k / profile for k in range(profile))])
+    for i in range(count):
+        ring, following = rings[i], rings[(i + 1) % count]
+        for k in range(profile):
+            bm.faces.new((ring[k], ring[(k + 1) % profile], following[(k + 1) % profile], following[k]))
+
+
+def bmesh_to_mesh(bm, name, smooth=True):
+    for face in bm.faces:
+        face.smooth = smooth
+    return _finish(bm, name)
+
+
+def swap_mesh(obj, mesh, offset=None):
+    old = obj.data
+    materials = list(old.materials)
+    if offset is not None:
+        mesh.transform(Matrix.Translation(-Vector(offset)))
+    obj.data = mesh
+    mesh.materials.clear()
+    for mat in materials:
+        mesh.materials.append(mat)
+    if old.users == 0:
+        bpy.data.meshes.remove(old)
+    mesh.name = obj.name
+    return obj
+
+
 def join_meshes(name, meshes):
     bm = bmesh.new()
     for mesh in meshes:
@@ -145,14 +192,32 @@ def cut(target, cutter, operation="DIFFERENCE", transfer_materials=True, hide=Tr
     return modifier
 
 
-def edge_finish(obj, width, segments=2, angle=30.0, harden=True):
+def mark_bevel_edges(obj, angle=30.0):
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    layer = bm.edges.layers.float.get("bevel_weight_edge") or bm.edges.layers.float.new("bevel_weight_edge")
+    marked = 0
+    for edge in bm.edges:
+        sharp = edge.is_manifold and edge.calc_face_angle() > math.radians(angle)
+        edge[layer] = 1.0 if sharp else 0.0
+        marked += sharp
+    bm.to_mesh(obj.data)
+    bm.free()
+    return marked
+
+
+def edge_finish(obj, width, segments=2, angle=30.0, harden=True, only_base_edges=False):
     for name in ("Bevel", "WeightedNormal"):
         if name in obj.modifiers:
             obj.modifiers.remove(obj.modifiers[name])
     bevel = obj.modifiers.new("Bevel", "BEVEL")
     bevel.width = width
     bevel.segments = segments
-    bevel.limit_method = "ANGLE"
+    if only_base_edges:
+        mark_bevel_edges(obj, angle)
+        bevel.limit_method = "WEIGHT"
+    else:
+        bevel.limit_method = "ANGLE"
     bevel.angle_limit = math.radians(angle)
     bevel.harden_normals = harden
     bevel.use_clamp_overlap = True
@@ -263,12 +328,12 @@ def shaders_compiling():
         return False
 
 
-def screenshot(path, view=None):
+def screenshot(path, view=None, settle=64):
     window, area = view_3d_area()
     if view:
         set_view(*view)
     area.tag_redraw()
-    bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=1)
+    bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=max(1, settle))
     with bpy.context.temp_override(window=window, area=area):
         bpy.ops.screen.screenshot_area(filepath=path)
     return {"path": path, "shaders_compiling": shaders_compiling()}

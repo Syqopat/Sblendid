@@ -1,0 +1,80 @@
+import math
+import os
+
+import bpy
+from mathutils import Vector
+
+
+def asset_bounds(asset):
+    coll = bpy.data.collections.get("COL_%s_Geo" % asset)
+    objects = [o for o in (coll.all_objects if coll else []) if o.type == "MESH"]
+    if not objects:
+        return Vector((0, 0, 0)), Vector((0, 0, 0))
+    points = [o.matrix_world @ Vector(c) for o in objects for c in o.bound_box]
+    lo = Vector(tuple(min(p[i] for p in points) for i in range(3)))
+    hi = Vector(tuple(max(p[i] for p in points) for i in range(3)))
+    return lo, hi
+
+
+def preset_view(asset, name, camera=None):
+    lo, hi = asset_bounds(asset)
+    center = (lo + hi) / 2
+    size = max((hi - lo).length, 0.05)
+    if name == "front":
+        return (0.0, 88.0, size * 2.0, tuple(center))
+    if name == "three_quarter":
+        return (-32.0, 72.0, size * 2.0, tuple(center))
+    if name == "back":
+        return (180.0, 80.0, size * 2.0, tuple(center))
+    if name == "side":
+        return (-90.0, 85.0, size * 2.0, tuple(center))
+    if name == "top":
+        return (0.0, 25.0, size * 1.8, tuple(center))
+    if name == "game":
+        camera = camera or {}
+        eye = float(camera.get("eye_height", 1.6))
+        distance = float(camera.get("distance", 2.5))
+        yaw = float(camera.get("yaw", -20.0))
+        drop = eye - center.z
+        pitch = 90.0 - math.degrees(math.atan2(drop, distance))
+        return (yaw, pitch, math.hypot(drop, distance), tuple(center))
+    raise ValueError("unknown view preset %r" % name)
+
+
+def shoot(asset, path, view, camera=None, settle=64, shading="MATERIAL"):
+    if bpy.app.background:
+        raise RuntimeError("viewport screenshots need Blender with its interface")
+    if isinstance(view, str):
+        view = preset_view(asset, view, camera)
+    set_shading(shading, "city.exr", 1.0)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    return dict(screenshot(path, tuple(view), settle=settle), view=[round(v, 4) if isinstance(v, float) else v for v in view])
+
+
+def shoot_many(asset, directory, views, camera=None, settle=64, moving=None):
+    shots = []
+    for item in views:
+        name, view = (item, item) if isinstance(item, str) else (item["name"], item["view"])
+        opened = None
+        if isinstance(item, dict) and item.get("open") and moving:
+            opened = []
+            for obj_name in moving:
+                obj = bpy.data.objects[obj_name]
+                motion = obj.get("sb_motion")
+                if motion:
+                    axis = "xyz".index(str(motion["axis"]))
+                    opened.append((obj, axis, obj.rotation_euler[axis]))
+                    obj.rotation_euler[axis] += math.radians(float(motion["angle"]))
+            bpy.context.view_layer.update()
+        try:
+            shots.append(dict(shoot(asset, os.path.join(directory, name + ".png"), view, camera, settle), name=name))
+        finally:
+            for obj, axis, value in opened or []:
+                obj.rotation_euler[axis] = value
+            bpy.context.view_layer.update()
+    return {"shots": shots}
+
+
+def moving_parts(asset):
+    coll = bpy.data.collections.get("COL_%s_Geo" % asset)
+    return [o.name for o in (coll.all_objects if coll else []) if o.get("sb_motion")]

@@ -1,6 +1,7 @@
 # Sblendid — Installation
 
-Two parts: (A) make the skill visible to your agent, (B) connect it to Blender.
+Three parts: (A) make the skill visible to your agent, (B) put the `sblendid`
+command and MCP server where the agent can run them, (C) connect Blender.
 
 ## A. The skill
 
@@ -9,7 +10,7 @@ next to it. Link it instead of copying, so updates reach every agent.
 
 | Agent | Command |
 | --- | --- |
-| Claude Code | `ln -sfn "<repo>" ~/.claude/skills/sblendid` |
+| Claude Code | `ln -sfn "<repo>" ~/.claude/skills/sblendid` (also gives the `/sblendid` command) |
 | ZCode | `ln -sfn "<repo>" ~/.zcode/skills/sblendid` |
 | Antigravity (IDE, CLI) | `ln -sfn "<repo>" ~/.gemini/config/skills/sblendid` |
 | Codex and other agents that read skill folders | link the repository into the agent's skills directory |
@@ -17,7 +18,32 @@ next to it. Link it instead of copying, so updates reach every agent.
 
 Start a new agent session afterwards.
 
-## B. Blender connection
+## B. Command and MCP server
+
+The command needs only Python 3.10+, no packages.
+
+```bash
+ln -sfn "<repo>/bin/sblendid" ~/.local/bin/sblendid      # or: pip install "<repo>"
+sblendid --version
+```
+
+The MCP server speaks stdio JSON-RPC and exposes every command as a
+`sblendid_*` tool:
+
+- Claude Code: `claude mcp add sblendid --scope user -- "<repo>/bin/sblendid-mcp"`
+- Antigravity (`~/.gemini/config/mcp_config.json`):
+  ```json
+  {"mcpServers": {"sblendid": {"command": "<repo>/bin/sblendid-mcp", "args": []}}}
+  ```
+- ZCode (`~/.zcode/cli/config.json`):
+  ```json
+  {"mcp": {"servers": {"sblendid": {"command": "<repo>/bin/sblendid-mcp", "args": []}}}}
+  ```
+
+Tools take an optional `project` argument; otherwise the server searches
+upwards from its working folder or uses `SBLENDID_PROJECT`.
+
+## C. Blender connection
 
 > **Security:** keep everything on localhost. The add-on executes Python inside
 > Blender without guards. Never expose its port to a network.
@@ -56,7 +82,7 @@ Verified with Blender 5.2 LTS and the official Blender Lab MCP add-on.
 works in a running agent session without restarting it, and with any agent
 that can run commands. Port override: `SBLENDID_PORT`.
 
-### Option 2: MCP server
+### Option 2: Blender Lab MCP server
 
 Install the add-on's MCP server (`mcp/` in the same repository) into a virtual
 environment and register it with your agent:
@@ -94,10 +120,10 @@ renders, documentation search). Check with `python3 tests/test_transport.py`.
    `blender_client.py`.
 2. Headless only: `blender -b file.blend -P script.py` through `scripts/bg_run.py`.
 
-## C. Tests
+## D. Tests
 
 ```bash
-python3 tests/run_all.py          # headless suite, about 2 minutes
+python3 tests/run_all.py          # headless suite, about 4 minutes
 python3 tests/run_all.py --live   # plus live tests against a running Blender
 ```
 

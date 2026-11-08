@@ -552,6 +552,256 @@
       "verified_at": "2026-11-08",
       "test": "tests/test_mesh_repair.py",
       "notes": []
+    },
+    {
+      "id": "manage.cli-stage-gates",
+      "domain": "workflow",
+      "file": "references/craft/staged-modeling.md",
+      "topic": "sblendid CLI: stages, fresh-gate rules, approval, advance",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_workflow.py",
+      "notes": []
+    },
+    {
+      "id": "manage.mcp-server",
+      "domain": "workflow",
+      "file": "SKILL.md",
+      "topic": "sblendid-mcp stdio server exposing every command as a tool",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_mcp.py",
+      "notes": []
+    },
+    {
+      "id": "manage.custom-escape-hatch",
+      "domain": "workflow",
+      "file": "SKILL.md",
+      "topic": "custom bpy code runs logged and flagged, grouped by reason",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_workflow.py",
+      "notes": []
+    },
+    {
+      "id": "manage.headless-export",
+      "domain": "export",
+      "file": "references/export/roblox.md",
+      "topic": "export on a headless copy: GLB facing -Z plus preview renders",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_workflow.py",
+      "notes": []
+    },
+    {
+      "id": "score.rubric-target",
+      "domain": "craft",
+      "file": "references/craft/detail-scoring.md",
+      "topic": "four-part detail score, half-up headline, target priority user > references > ai",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_workflow.py",
+      "notes": []
+    },
+    {
+      "id": "score.registry",
+      "domain": "craft",
+      "file": "references/craft/detail-scoring.md",
+      "topic": "rubric, stages and op registry stay consistent with the runtime",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_ops_registry.py",
+      "notes": []
+    },
+    {
+      "id": "box.primitive",
+      "domain": "modeling",
+      "file": "references/modeling/box-modeling.md",
+      "topic": "primitive: cube, cylinder, rod, loop, rounded_panel, cutter with live boolean",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_workflow.py",
+      "notes": []
+    },
+    {
+      "id": "box.inset-extrude-pocket",
+      "domain": "modeling",
+      "file": "references/modeling/box-modeling.md",
+      "topic": "inset a frame then extrude the inner face inward as a pocket, originals removed",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_workflow.py",
+      "notes": [
+        "bmesh extrude_face_region leaves the original faces; deleting them keeps the pocket open and manifold"
+      ]
+    },
+    {
+      "id": "box.selectors",
+      "domain": "modeling",
+      "file": "references/modeling/box-modeling.md",
+      "topic": "face selectors: side, extreme, comparisons, largest, last, tag, index; empty selection is an error",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_workflow.py",
+      "notes": []
+    },
+    {
+      "id": "box.loop-cut-scale-bevel",
+      "domain": "modeling",
+      "file": "references/modeling/box-modeling.md",
+      "topic": "loop_cut by bisect, scale faces around their centre, bevel_edges of a region",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_workflow.py",
+      "notes": []
+    },
+    {
+      "id": "box.motion",
+      "domain": "modeling",
+      "file": "references/modeling/box-modeling.md",
+      "topic": "motion: register a pivot part, swing test, restore; check flags parts through the floor",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_workflow.py",
+      "notes": []
+    },
+    {
+      "id": "box.print-texture",
+      "domain": "modeling",
+      "file": "references/modeling/box-modeling.md",
+      "topic": "printed graphics painted as vector shapes into a texture with planar UVs",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_workflow.py",
+      "notes": []
+    },
+    {
+      "id": "check.overlap",
+      "domain": "modeling",
+      "file": "references/modeling/hard-surface.md",
+      "topic": "coplanar same-facing faces of different parts reported as z-fighting with location",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_workflow.py",
+      "notes": []
+    },
+    {
+      "id": "check.cleanup",
+      "domain": "modeling",
+      "file": "references/craft/staged-modeling.md",
+      "topic": "naming, finish, manifold, loose, normals, tri_limit, materials, uv checks",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_workflow.py",
+      "notes": []
+    },
+    {
+      "id": "notes.extrude-originals",
+      "domain": "modeling",
+      "file": "references/bpy-52-notes.md",
+      "topic": "extrude_face_region keeps original faces",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_workflow.py",
+      "notes": []
+    },
+    {
+      "id": "notes.layer-invalidates",
+      "domain": "modeling",
+      "file": "references/bpy-52-notes.md",
+      "topic": "adding a bmesh layer invalidates face references",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_workflow.py",
+      "notes": []
+    },
+    {
+      "id": "notes.swap-mesh-materials",
+      "domain": "modeling",
+      "file": "references/bpy-52-notes.md",
+      "topic": "replacing obj.data drops materials; swap_mesh copies them",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_workflow.py",
+      "notes": []
+    },
+    {
+      "id": "notes.export-turns-cutters",
+      "domain": "export",
+      "file": "references/export/roblox.md",
+      "topic": "turn_to_gltf_forward turns modifier helper objects with their targets",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_export.py",
+      "notes": []
+    },
+    {
+      "id": "notes.checkpoint-orphans",
+      "domain": "workflow",
+      "file": "references/bpy-52-notes.md",
+      "topic": "checkpoint verification ignores orphan data",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "tests/test_checkpoint.py",
+      "notes": []
+    },
+    {
+      "id": "notes.base-edge-bevel",
+      "domain": "modeling",
+      "file": "references/modeling/hard-surface.md",
+      "topic": "bevel weight on base edges keeps boolean edges sharp",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "probe",
+      "notes": [
+        "oven fan cover 2026-11-08: Bevel WEIGHT mode left 36 slot rims sharp while outer edges stayed bevelled"
+      ]
+    },
+    {
+      "id": "notes.glass-no-shadow",
+      "domain": "rendering",
+      "file": "references/bpy-52-notes.md",
+      "topic": "glass without shadow casting removes grain behind it",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "probe",
+      "notes": [
+        "oven door glass 2026-11-08: grain on the pocket floor disappeared after visible_shadow = False"
+      ]
+    },
+    {
+      "id": "notes.settled-screenshot",
+      "domain": "rendering",
+      "file": "references/workflow/observe-act-verify.md",
+      "topic": "64 redraws before screenshot_area converge the viewport",
+      "blender_version": "5.2.2 LTS",
+      "status": "verified",
+      "verified_at": "2026-11-08",
+      "test": "probe",
+      "notes": [
+        "oven cavity 2026-11-08: one redraw grainy, 64 redraws clean"
+      ]
     }
   ]
 }

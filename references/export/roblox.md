@@ -9,11 +9,14 @@ Roblox's forward is −Z. glTF maps Blender (x, y, z) to (x, z, −y), so Blende
 +Y becomes −Z. Model the front facing −Y (Blender's front view), then:
 
 ```python
-turn_to_gltf_forward(all_objects, modelled_front="-Y")
+turn_to_gltf_forward(geometry, modelled_front="-Y")
 ```
 It turns the root objects 180° around Z and bakes the rotation into the mesh
-and armature data, so every exported node has no rotation. Pass every object,
-cutters included, or the booleans cut in the wrong place.
+and armature data, so every exported node has no rotation. Boolean cutters,
+mirror objects and array offsets used by the given objects' modifiers are
+turned with them automatically; before this fix a turned oven lost a third of
+its cuts. `sblendid export` runs all of this headless on a copy of the
+`.blend`, so the live scene never turns.
 
 ## X2. Scale
 

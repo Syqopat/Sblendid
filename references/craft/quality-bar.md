@@ -34,6 +34,13 @@ AI made in a real session and a user rejected.
       a push-pull).
 - [ ] Rigid parts (shells, armour) do not tear at their rim.
 
+## Fit to the game
+
+- [ ] The detail score is on the game's target, judged from the `game` shot
+      (`references/craft/detail-scoring.md`). A model that is great in Blender
+      but out of place next to the game's other assets is a rejection.
+- [ ] Detail the player never sees was not added just because it is possible.
+
 ## Presentation
 
 - [ ] Screenshots were taken after shaders finished compiling.

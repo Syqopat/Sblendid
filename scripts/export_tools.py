@@ -37,9 +37,26 @@ def bake_rotation(objects):
         bpy.context.view_layer.update()
 
 
+def modifier_helpers(objects):
+    found = []
+    for obj in objects:
+        for modifier in getattr(obj, "modifiers", []):
+            for attr in ("object", "mirror_object", "offset_object"):
+                helper = getattr(modifier, attr, None)
+                if helper is not None and helper not in objects and helper not in found:
+                    found.append(helper)
+            if modifier.type == "BOOLEAN" and modifier.operand_type == "COLLECTION" and modifier.collection:
+                for helper in modifier.collection.all_objects:
+                    if helper not in objects and helper not in found:
+                        found.append(helper)
+    return found
+
+
 def turn_to_gltf_forward(objects, modelled_front="-Y", bake=True):
     angle = TURNS_TO_GLTF_FORWARD[modelled_front]
     turn = Matrix.Rotation(math.radians(angle), 4, "Z")
+    objects = list(objects)
+    objects += modifier_helpers(objects)
     roots = [obj for obj in objects if obj.parent not in set(objects)]
     for obj in roots:
         obj.matrix_world = turn @ obj.matrix_world

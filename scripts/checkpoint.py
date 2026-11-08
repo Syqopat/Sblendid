@@ -21,8 +21,8 @@ def _checkpoint_dir():
 def _snapshot_counts():
     import bpy
 
-    return {attr: len(getattr(bpy.data, attr)) for attr in
-            ("objects", "meshes", "materials", "armatures", "actions", "images")
+    return {attr: sum(1 for block in getattr(bpy.data, attr) if block.users > 0 or block.use_fake_user)
+            for attr in ("objects", "meshes", "materials", "armatures", "actions", "images")
             if getattr(bpy.data, attr) is not None}
 
 

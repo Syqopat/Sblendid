@@ -35,7 +35,7 @@ def main():
         blend = os.path.join(tmp, "fixture.blend")
         run(["blender", "-b", "--python", FIXTURE, "--", blend])
 
-        proc = run(["blender", "-b", blend, "-P", CHECKPOINT, "--", "save", "pre-destructive"])
+        proc = run(["blender", "-b", blend, "--python-expr", "import bpy\nbpy.data.meshes.new('OrphanMesh')\nbpy.data.materials.new('OrphanMaterial')", "-P", CHECKPOINT, "--", "save", "pre-destructive"])
         cp = last_json(proc.stdout)
         assert cp["status"] == "ok", cp
         path = cp["result"]["checkpoint"]

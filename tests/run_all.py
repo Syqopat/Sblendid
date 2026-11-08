@@ -17,6 +17,9 @@ HEADLESS = [
     "test_mesh_repair.py",
     "test_skinning.py",
     "test_export.py",
+    "test_ops_registry.py",
+    "test_mcp.py",
+    "test_workflow.py",
 ]
 LIVE = ["test_transport.py", "test_screenshot.py", "test_blender_client.py"]
 

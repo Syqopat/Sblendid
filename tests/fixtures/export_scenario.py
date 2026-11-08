@@ -14,9 +14,10 @@ from export_tools import export_gltf, roblox_report, turn_to_gltf_forward
 
 bpy.ops.wm.read_homefile(use_empty=True, use_factory_startup=True)
 build_oven.build()
-objects = [o for o in bpy.context.scene.objects]
 geometry = [o for o in bpy.data.collections["COL_Oven_Geo"].objects]
-turn_to_gltf_forward(objects, "-Y")
+tris_before = roblox_report(geometry)["total_triangles"]
+turn_to_gltf_forward(geometry, "-Y")
+tris_after = roblox_report(geometry)["total_triangles"]
 handle = bpy.data.objects["SM_Oven_Handle"]
 door = bpy.data.objects["SM_Oven_Door"]
 rotations_clean = all(abs(sum(abs(v) for v in o.rotation_euler)) < 1e-6 for o in geometry)
@@ -50,4 +51,5 @@ body_accessor = gltf["accessors"][body_mesh["primitives"][0]["attributes"]["POSI
 print("RESULT " + json.dumps({"rotations_clean": rotations_clean, "handle_gltf_z": handle_z,
                               "body_gltf_z": [body_accessor["min"][2], body_accessor["max"][2]],
                               "has_rotation": any("rotation" in n for n in nodes),
-                              "report": roblox_report(geometry), "size": len(blob)}))
+                              "report": roblox_report(geometry), "size": len(blob),
+                              "tris_before": tris_before, "tris_after": tris_after}))
