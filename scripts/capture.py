@@ -6,10 +6,14 @@ from mathutils import Vector
 
 
 def asset_bounds(asset):
-    coll = bpy.data.collections.get("COL_%s_Geo" % asset)
-    objects = [o for o in (coll.all_objects if coll else []) if o.type == "MESH"]
+    objects = []
+    for name in ("COL_%s_Geo" % asset, "REF_%s" % asset):
+        coll = bpy.data.collections.get(name)
+        objects = [o for o in (coll.all_objects if coll else []) if o.type == "MESH"]
+        if objects:
+            break
     if not objects:
-        return Vector((0, 0, 0)), Vector((0, 0, 0))
+        return Vector((-0.5, -0.5, 0)), Vector((0.5, 0.5, 1))
     points = [o.matrix_world @ Vector(c) for o in objects for c in o.bound_box]
     lo = Vector(tuple(min(p[i] for p in points) for i in range(3)))
     hi = Vector(tuple(max(p[i] for p in points) for i in range(3)))
