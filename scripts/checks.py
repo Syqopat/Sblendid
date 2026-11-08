@@ -38,48 +38,78 @@ def _plane_key(normal, distance):
     return (round(normal.x, 3), round(normal.y, 3), round(normal.z, 3), round(distance, 4))
 
 
-def _project(points, normal):
+def _basis(normal):
     helper = Vector((1, 0, 0)) if abs(normal.x) < 0.9 else Vector((0, 1, 0))
     u = normal.cross(helper).normalized()
-    v = normal.cross(u).normalized()
-    us = [p.dot(u) for p in points]
-    vs = [p.dot(v) for p in points]
-    return min(us), max(us), min(vs), max(vs)
+    return u, normal.cross(u).normalized()
+
+
+def _inside(point, tri):
+    (ax, ay), (bx, by), (cx, cy) = tri
+    px, py = point
+    d1 = (px - bx) * (ay - by) - (ax - bx) * (py - by)
+    d2 = (px - cx) * (by - cy) - (bx - cx) * (py - cy)
+    d3 = (px - ax) * (cy - ay) - (cx - ax) * (py - ay)
+    negative = d1 < -1e-12 or d2 < -1e-12 or d3 < -1e-12
+    positive = d1 > 1e-12 or d2 > 1e-12 or d3 > 1e-12
+    return not (negative and positive)
+
+
+def _samples(tri):
+    cx = sum(p[0] for p in tri) / 3
+    cy = sum(p[1] for p in tri) / 3
+    return [(cx, cy)] + [(cx + (p[0] - cx) * 0.8, cy + (p[1] - cy) * 0.8) for p in tri]
+
+
+def _area(tri):
+    (ax, ay), (bx, by), (cx, cy) = tri
+    return abs((bx - ax) * (cy - ay) - (cx - ax) * (by - ay)) / 2
 
 
 def check_overlap(asset, min_area=1e-6):
     buckets = defaultdict(list)
     for obj in geo_objects(asset):
         evaluated, mesh = evaluated_mesh(obj)
+        mesh.calc_loop_triangles()
         matrix = obj.matrix_world
         normal_matrix = matrix.to_3x3().inverted().transposed()
-        for polygon in mesh.polygons:
-            normal = (normal_matrix @ polygon.normal).normalized()
-            points = [matrix @ mesh.vertices[i].co for i in polygon.vertices]
-            center = sum(points, Vector()) / len(points)
+        for tri in mesh.loop_triangles:
+            normal = (normal_matrix @ tri.normal).normalized()
+            points = [matrix @ mesh.vertices[i].co for i in tri.vertices]
+            center = sum(points, Vector()) / 3
             buckets[_plane_key(normal, normal.dot(center))].append((obj.name, normal, points))
         evaluated.to_mesh_clear()
-    pairs = defaultdict(int)
+    pairs = defaultdict(float)
     where = {}
-    for key, faces in buckets.items():
-        owners = {f[0] for f in faces}
-        if len(owners) < 2:
+    for key, tris in buckets.items():
+        if len({t[0] for t in tris}) < 2:
             continue
-        boxes = [(name, _project(points, normal)) for name, normal, points in faces]
-        for i in range(len(boxes)):
-            for j in range(i + 1, len(boxes)):
-                a_name, a = boxes[i]
-                b_name, b = boxes[j]
+        u, v = _basis(tris[0][1])
+        flat = []
+        for name, _, points in tris:
+            tri2d = [(p.dot(u), p.dot(v)) for p in points]
+            if _area(tri2d) <= 1e-12:
+                continue
+            xs = [p[0] for p in tri2d]
+            ys = [p[1] for p in tri2d]
+            flat.append((name, tri2d, (min(xs), max(xs), min(ys), max(ys))))
+        for i in range(len(flat)):
+            a_name, a_tri, a_box = flat[i]
+            for j in range(i + 1, len(flat)):
+                b_name, b_tri, b_box = flat[j]
                 if a_name == b_name:
                     continue
-                du = min(a[1], b[1]) - max(a[0], b[0])
-                dv = min(a[3], b[3]) - max(a[2], b[2])
-                if du > 0 and dv > 0 and du * dv > min_area:
+                if min(a_box[1], b_box[1]) <= max(a_box[0], b_box[0]) or min(a_box[3], b_box[3]) <= max(a_box[2], b_box[2]):
+                    continue
+                if any(_inside(p, b_tri) for p in _samples(a_tri)) or any(_inside(p, a_tri) for p in _samples(b_tri)):
+                    area = min(_area(a_tri), _area(b_tri))
+                    if area <= min_area:
+                        continue
                     pair = tuple(sorted((a_name, b_name)))
-                    pairs[pair] += 1
-                    if pair not in where or du * dv > where[pair]["area_m2"]:
-                        where[pair] = {"normal": list(key[:3]), "plane_distance": key[3], "area_m2": round(du * dv, 6)}
-    found = [{"objects": list(k), "faces": v, "largest": where[k]} for k, v in sorted(pairs.items())]
+                    pairs[pair] += area
+                    if pair not in where or area > where[pair]["area_m2"]:
+                        where[pair] = {"normal": list(key[:3]), "plane_distance": key[3], "area_m2": round(area, 6)}
+    found = [{"objects": list(k), "approx_area_m2": round(v, 6), "largest": where[k]} for k, v in sorted(pairs.items())]
     return {"ok": not found, "z_fighting": found}
 
 

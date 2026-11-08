@@ -138,6 +138,12 @@ def main():
         assert ["SM_Crate_Body", "SM_Crate_Patch"] in pairs, overlap["checks"]["overlap"]
         assert ["SM_Crate_Body", "SM_Crate_Door"] not in pairs, overlap["checks"]["overlap"]
         sb.op("delete", object="Patch")
+        sb.op("primitive", name="Inlay", kind="cube", size=[0.02, 0.1, 0.1], location=[0.3, 0, 0.3], role="cutter", target="Body")
+        sb.op("primitive", name="Plate", kind="cube", size=[0.01, 0.09, 0.09], location=[0.295, 0, 0.3])
+        flush = sb.run("check", "Crate", "--names", "overlap")
+        assert flush["checks"]["overlap"]["ok"], flush["checks"]["overlap"]
+        sb.op("delete", object="Plate")
+        sb.op("delete", object="Inlay")
         report = sb.run("check", "Crate", "--names", "naming,overlap,finish,manifold,loose,normals,tri_limit,materials,uv,motion")
         assert report["failing"] == ["motion"], report["checks"]
         assert report["checks"]["motion"]["below_floor"] == ["SM_Crate_Door"], report["checks"]["motion"]
@@ -163,7 +169,7 @@ def main():
         assert os.path.exists(exported["export"]["glb"]) and not exported["export"]["problems"], exported["export"]
         assert len(exported["export"]["previews"]) == 5 and all(os.path.exists(p) for p in exported["export"]["previews"]), exported["export"]
         steps = sb.run("log", "Crate", "--tail", "0")
-        assert steps["steps"] >= 25, steps["steps"]
+        assert steps["steps"] >= 29, steps["steps"]
         print("PASS test_workflow: %d logged steps, box-modelled crate, checks, scoring, custom log, export with %d tris" % (steps["steps"], exported["export"]["triangles"]))
         return 0
     finally:
