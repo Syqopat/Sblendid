@@ -51,6 +51,17 @@ Tolerance is ±1.0 (project setting `detail_tolerance`).
 4. **Off target.** `too detailed` or `too plain`: bring the model to the target
    and score again. Mention the score and target when presenting the stage.
 
+## Translating the user's words
+
+- "Simpler" / "sade" is a big step, not a nudge: go at least two points below
+  the references, and drop whole categories of detail rather than thinning them.
+  On the SnailGame oven, "simpler" set to 5 (references 6.5) still kept a clock
+  and hob rings and was rejected as "almost the same as before".
+- Printed text and graphics (clock digits, zone rings, scales, icons) are
+  detail. At low targets leave them out entirely.
+- After the user corrects the level, lower or raise the target with their words
+  as the reason and remove or add whole features, then show them again.
+
 ## Judging like a player
 
 - Start from the `game` shot: the player's eye height and distance from the

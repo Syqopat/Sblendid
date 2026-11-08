@@ -15,7 +15,7 @@ Agents left alone write throwaway bpy scripts, build models out of stacked
 boxes, and judge them up close in Blender instead of in the game. Sblendid
 replaces that with:
 
-- **A modeller's toolset.** 28 ops: primitives, inset, extrude, loop cuts, face
+- **A modeller's toolset.** 29 ops: primitives, inset, extrude, loop cuts, face
   scale/move/rotate, edge bevels, live boolean cutters, edge finish, printed
   textures, pivots and motion tests. Faces are chosen with readable selectors
   such as `side:-y and largest` or `extreme:+z`.

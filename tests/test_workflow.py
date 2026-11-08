@@ -168,6 +168,10 @@ def main():
         exported = sb.run("export", "Crate")
         assert os.path.exists(exported["export"]["glb"]) and not exported["export"]["problems"], exported["export"]
         assert len(exported["export"]["previews"]) == 5 and all(os.path.exists(p) for p in exported["export"]["previews"]), exported["export"]
+        sb.op("assign", object="Door", material="Wood")
+        purged = sb.op("purge")
+        assert "T_Crate_Label" in purged["images"] and "MAT_Crate_Label" in purged["materials"], purged
+        assert purged["deleted_files"] and not any(os.path.exists(p) for p in purged["deleted_files"]), purged
         steps = sb.run("log", "Crate", "--tail", "0")
         assert steps["steps"] >= 29, steps["steps"]
         print("PASS test_workflow: %d logged steps, box-modelled crate, checks, scoring, custom log, export with %d tris" % (steps["steps"], exported["export"]["triangles"]))

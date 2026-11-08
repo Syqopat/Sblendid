@@ -18,6 +18,7 @@ Runtime: `scripts/boxmodel.py`, `scripts/printed.py`. Test:
 | Assemble | `cut`, `origin`, `parent`, `duplicate` (`mirror_x`), `transform`, `modifier`, `delete`, `motion` |
 | Surface | `material`, `assign` (whole part or `faces=`), `finish`, `shading`, `print_texture` |
 | Inspect | `faces`, `info` (change nothing, not logged) |
+| Clean | `purge`: unused materials, images and meshes, plus this asset's unused texture files |
 
 `sblendid ops <name>` prints one op's parameters.
 

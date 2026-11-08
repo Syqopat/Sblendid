@@ -95,6 +95,8 @@ OPS = {
                                  "tilt": "degrees, for tilted panels (same sense as tilted_frame)", "px_per_m": "default 4000",
                                  "base": "[r, g, b] background", "roughness": "0-1", "emission_strength": "for displays",
                                  "shapes": "list of {type: line|ring|dot|box|ticks|text7, ...}; see references/modeling/box-modeling.md"}},
+    "purge": {"help": "Remove unused materials, images and meshes, and delete this asset's texture files nothing uses any more.",
+              "required": [], "params": {}},
     "save": {"help": "Save the .blend.", "required": [], "params": {}},
 }
 

@@ -640,6 +640,22 @@ def op_setup(asset, blend_path, fresh=False):
     return {"blend": bpy.data.filepath, "state": opened}
 
 
+def op_purge(asset):
+    import os
+    before = {i.name: bpy.path.abspath(i.filepath) for i in bpy.data.images if i.filepath}
+    materials = [m.name for m in bpy.data.materials if m.users == 0]
+    bpy.data.orphans_purge(do_local_ids=True, do_linked_ids=False, do_recursive=True)
+    removed = [name for name in before if bpy.data.images.get(name) is None]
+    deleted_files = []
+    textures = os.path.join(os.path.dirname(bpy.data.filepath), "Textures")
+    for name in removed:
+        path = before[name]
+        if name.startswith("T_%s_" % asset) and os.path.dirname(os.path.abspath(path)) == os.path.abspath(textures) and os.path.exists(path):
+            os.remove(path)
+            deleted_files.append(path)
+    return {"materials": materials, "images": removed, "deleted_files": deleted_files}
+
+
 def op_save(asset):
     bpy.ops.wm.save_mainfile()
     return {"saved": bpy.data.filepath}
