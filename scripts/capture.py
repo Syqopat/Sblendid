@@ -55,7 +55,27 @@ def shoot(asset, path, view, camera=None, settle=64, shading="MATERIAL"):
     return dict(screenshot(path, tuple(view), settle=settle), view=[round(v, 4) if isinstance(v, float) else v for v in view])
 
 
+def hide_references(asset):
+    geo = bpy.data.collections.get("COL_%s_Geo" % asset)
+    ref = bpy.data.collections.get("REF_%s" % asset)
+    if not geo or not ref or not any(o.type == "MESH" for o in geo.all_objects):
+        return []
+    hidden = [o for o in ref.all_objects if not o.hide_get()]
+    for obj in hidden:
+        obj.hide_set(True)
+    return hidden
+
+
 def shoot_many(asset, directory, views, camera=None, settle=64, moving=None):
+    hidden = hide_references(asset)
+    try:
+        return _shoot_many(asset, directory, views, camera, settle, moving)
+    finally:
+        for obj in hidden:
+            obj.hide_set(False)
+
+
+def _shoot_many(asset, directory, views, camera=None, settle=64, moving=None):
     shots = []
     for item in views:
         name, view = (item, item) if isinstance(item, str) else (item["name"], item["view"])
