@@ -3,7 +3,8 @@
 A model can be excellent in Blender and still be wrong for the game. The line
 between "fits the game" and "too much" or "too plain" cannot be written as a
 rule; it is learned from the game's own assets. Sblendid makes that line
-explicit with a detail score per asset and a target per game.
+explicit with a detail score per asset and a target per game, both set by the
+agent.
 
 ## The score
 
@@ -22,39 +23,36 @@ assets agree.
 
 ## The target
 
-`sblendid status <Asset>` shows the target and where it came from, in this
-order:
+The score is the agent's job alone. Never ask the user to score, to set the
+target or to choose the camera. `sblendid status <Asset>` shows the target and
+where it came from:
 
-1. **User**: the user named a level (`brief --detail-target N --target-by user`).
-   Always wins.
-2. **User references**: the median of references the user scored.
-3. **AI references**: the median of references you scored.
-4. **AI brief**: no other assets yet; you set it from the brief with a reason.
+1. **References**: the median of the game's existing assets, scored by you.
+2. **Brief**: no other assets yet; you set it from the brief with a reason
+   (`brief --detail-target N --reason ...`).
 
 Tolerance is ±1.0 (project setting `detail_tolerance`).
 
 ## Procedure
 
-1. **At `new`.** Tell the user, in their language, that Sblendid scores detail
-   so all assets match. Ask whether they want to score existing assets
-   themselves as references. If their request already says, follow it. Never
-   push them to do it.
-2. **References.** For each existing asset: take its game-camera picture (or
-   use the user's), then
-   `sblendid ref add Chair --parts form=4,secondary=3,fine=2,surface=4 --images chair.png --scorer user|ai --notes "..."`.
+1. **Camera.** Read the player camera from the game itself: camera mode
+   (first person, third person), character eye height, reach and typical
+   distance. Write it once: `project --set camera.eye_height=1.4 camera.distance=1.5`.
+2. **References.** For each existing asset of the game: look at it from the
+   player's camera (preview renders or shots), then
+   `sblendid ref add Chair --parts form=4,secondary=3,fine=2,surface=4 --images chair.png --notes "..."`.
 3. **While modelling.** In details, edges and materials, run
    `sblendid shoot <Asset> --views three_quarter,game,...`, open the images,
    then `sblendid score <Asset>` for the sheet, then record
    `--parts ... --notes "one sentence per part"`.
-4. **Off target.** `too detailed` or `too plain`: show the user the shots, the
-   reference images and the number, and ask. Their answer wins. If they keep
-   it, note it in the approval.
+4. **Off target.** `too detailed` or `too plain`: bring the model to the target
+   and score again. Mention the score and target when presenting the stage.
 
 ## Judging like a player
 
 - Start from the `game` shot: the player's eye height and distance from the
-  project camera (`project --set camera.eye_height=...`). A snail's view and a
-  standing human's view are different games.
+  project camera. A first-person human and a third-person creature see
+  different games.
 - Score what a player perceives. Detail no player sees does not raise the score
   and is wasted work.
 - Put the asset next to the reference images in your head: would it look out

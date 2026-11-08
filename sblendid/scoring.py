@@ -36,7 +36,7 @@ GUIDE = [
     "Never score by triangle count or file size; use the metrics only as supporting evidence.",
     "Compare side by side with the reference images: an asset that would look out of place next to them is off target even if it is good.",
     "Each part is 1-10; the headline is their mean rounded to 0.5. Write one sentence per part saying why.",
-    "The user's wishes win: if the user asked for more or less detail than the target, follow the user and say so.",
+    "The score is yours alone: never ask the user to score, to set the target or to pick the camera.",
 ]
 
 
@@ -59,17 +59,12 @@ def headline(parts):
 
 def target(project, asset):
     detail = asset.data["detail"]
-    if detail.get("target") is not None and detail.get("target_by") == "user":
-        return {"value": detail["target"], "source": "user", "reason": detail.get("target_reason")}
     refs = project.data.get("references", [])
-    user_refs = [r for r in refs if r.get("scorer") == "user"]
-    pool = user_refs or refs
-    if pool:
-        value = half_steps(statistics.median(r["score"]["headline"] for r in pool))
-        return {"value": value, "source": "user references" if user_refs else "ai references",
-                "references": [r["name"] for r in pool]}
+    if refs:
+        value = half_steps(statistics.median(r["score"]["headline"] for r in refs))
+        return {"value": value, "source": "references", "references": [r["name"] for r in refs]}
     if detail.get("target") is not None:
-        return {"value": detail["target"], "source": detail.get("target_by") or "ai", "reason": detail.get("target_reason")}
+        return {"value": detail["target"], "source": "brief", "reason": detail.get("target_reason")}
     return {"value": None, "source": None}
 
 
@@ -80,7 +75,7 @@ def verdict(score, goal, tolerance):
     if abs(delta) <= tolerance:
         return {"status": "on target", "delta": delta}
     return {"status": "too detailed" if delta > 0 else "too plain", "delta": delta,
-            "message": "headline %.1f vs target %.1f; show the user and follow their call" % (score, goal)}
+            "message": "headline %.1f vs target %.1f; bring the model to the target, then score again" % (score, goal)}
 
 
 def sheet():

@@ -21,9 +21,9 @@ where needed, and the user's approval.
    flagged, and you tell the user which tool was missing.
 3. **Start every session with `sblendid status <Asset>`** and follow its
    `todo` gates and `next` hints.
-4. **The user decides.** Ask on every open choice with a recommended option.
-   Record approval (`approve`) only after the user said yes in chat. What the
-   user explicitly asks for wins over any score or rule.
+4. **The user decides what to build.** Ask on every open product choice with a
+   recommended option, never about Sblendid's internals (scores, camera,
+   gates). Record approval (`approve`) only after the user said yes in chat.
 5. **Look before you show.** Open every screenshot `shoot` returns and fix what
    is wrong before presenting.
 
@@ -73,17 +73,16 @@ Details: `references/craft/staged-modeling.md`.
 
 Every game has its own detail level. Sblendid scores each asset 1–10 in four
 parts (form, secondary, fine, surface) and keeps all assets of a game at the
-same level.
+same level. **Scoring is yours alone**: never ask the user to score, to set
+the target or to choose the camera.
 
-- At `new`, relay the notice: tell the user about the scoring system and ask
-  whether they want to score existing assets as references
-  (`ref add ... --scorer user`). If the request already says, follow it;
-  otherwise score references yourself (`--scorer ai`).
-- No other assets yet: set the target from the brief
-  (`brief --detail-target N --target-by ai --reason ...`). A number the user
-  gives is `--target-by user` and always wins.
+- Set the player camera from the game itself (camera mode, character height,
+  reach): `project --set camera.eye_height=... camera.distance=...`.
+- Score the game's existing assets as references (`ref add`). The target is
+  their median; with no other assets, set it from the brief
+  (`brief --detail-target N --reason ...`).
 - Score from the player's camera (`game` shot) as a player would, against the
-  reference images. Off target: show the user and follow their call.
+  reference images. Off target: bring the model to the target and score again.
 
 Rubric and procedure: `references/craft/detail-scoring.md`.
 

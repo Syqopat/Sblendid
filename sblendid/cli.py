@@ -60,9 +60,7 @@ def build_parser():
     p.add_argument("asset")
     p.add_argument("--set", nargs="+", default=[])
     p.add_argument("--detail-target", type=float)
-    p.add_argument("--target-by", choices=["user", "ai"])
     p.add_argument("--reason")
-    p.add_argument("--references", choices=["user", "ai", "none"])
 
     p = sub.add_parser("setup", help="open or create the asset's .blend in the live Blender")
     p.add_argument("asset")
@@ -103,7 +101,6 @@ def build_parser():
     p = sub.add_parser("score", help="without --parts: the score sheet; with --parts: record a detail score")
     p.add_argument("asset")
     p.add_argument("--parts")
-    p.add_argument("--scorer", choices=["ai", "user"], default="ai")
     p.add_argument("--notes")
 
     ref = sub.add_parser("ref", help="detail references of the game").add_subparsers(dest="ref_command", required=True)
@@ -111,7 +108,6 @@ def build_parser():
     p.add_argument("name")
     p.add_argument("--parts")
     p.add_argument("--headline", type=float)
-    p.add_argument("--scorer", choices=["ai", "user"], default="ai")
     p.add_argument("--images")
     p.add_argument("--notes")
     p.add_argument("--asset")
@@ -148,7 +144,7 @@ def dispatch(args):
     if c == "new":
         return commands.new(args.asset, args.kind, args.blend, project)
     if c == "brief":
-        return commands.brief(args.asset, parse_pairs(args.set), args.detail_target, args.target_by, args.reason, args.references, project)
+        return commands.brief(args.asset, parse_pairs(args.set), args.detail_target, args.reason, project)
     if c == "setup":
         return commands.setup(args.asset, args.fresh, project)
     if c == "op":
@@ -171,10 +167,10 @@ def dispatch(args):
     if c == "checkpoint":
         return commands.checkpoint(args.asset, args.slug, project)
     if c == "score":
-        return commands.score(args.asset, args.parts, args.scorer, args.notes, project)
+        return commands.score(args.asset, args.parts, args.notes, project)
     if c == "ref":
         if args.ref_command == "add":
-            return commands.ref_add(args.name, args.parts, args.headline, args.scorer, split_list(args.images), args.notes, args.asset, project)
+            return commands.ref_add(args.name, args.parts, args.headline, split_list(args.images), args.notes, args.asset, project)
         if args.ref_command == "list":
             return commands.ref_list(project)
         return commands.ref_remove(args.name, project)

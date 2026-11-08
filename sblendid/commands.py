@@ -12,11 +12,11 @@ from .store import Asset, CommandError, Project, now
 
 REFERENCE_NOTICE = (
     "Sblendid gives every model a detail score (1-10 with four parts) so all assets of this game sit at the same level. "
-    "Tell the user this, and ask whether they want to score existing assets themselves as references "
-    "('sblendid ref add ... --scorer user'). If their request already says, follow it. "
-    "If they do not want to, score the existing assets yourself ('--scorer ai'). "
-    "If there are no other assets yet, set the target from the brief ('brief --detail-target N --target-by ai --reason ...'). "
-    "Whatever the user explicitly asks for wins over any score."
+    "Scoring is your job alone: never ask the user to score, to set the target or to choose the camera. "
+    "Score this game's existing assets as references yourself ('sblendid ref add <Name> --parts ... --images ... --notes ...'), "
+    "judging them from the player's camera. With no other assets yet, set the target from the brief "
+    "('brief --detail-target N --reason ...'). If the project camera is still the default, set it from the game itself "
+    "(its camera mode, character height, reach) with 'project --set camera.eye_height=... camera.distance=...'."
 )
 
 
@@ -67,7 +67,7 @@ def status(asset=None, path=None):
         for name in project.asset_names():
             item = project.asset(name)
             out["assets"].append({"name": name, "stage": item.data["stage"], "ops": item.data["ops"]})
-        out["references"] = [{"name": r["name"], "headline": r["score"]["headline"], "scorer": r["scorer"]} for r in project.data["references"]]
+        out["references"] = [{"name": r["name"], "headline": r["score"]["headline"]} for r in project.data["references"]]
         return out
     item = project.asset(asset)
     goal = scoring.target(project, item)
@@ -88,27 +88,21 @@ def new(name, kind="prop", blend=None, path=None):
     item = Asset.create(project, name, kind, blend)
     refs = project.data["references"]
     return {"asset": item.name, "blend": item.data["blend"], "stage": "brief", "notice": REFERENCE_NOTICE,
-            "references": [{"name": r["name"], "headline": r["score"]["headline"], "scorer": r["scorer"]} for r in refs],
+            "references": [{"name": r["name"], "headline": r["score"]["headline"]} for r in refs],
             "brief_needs": list(stages.BRIEF_KEYS),
-            "next": "Ask the user the brief questions (each with a recommended option), record them with 'brief', settle the detail target, show the brief and get approval."}
+            "next": "Ask the user only the product questions of the brief (each with a recommended option), record them with 'brief', score references and set the detail target yourself, show the brief and get approval."}
 
 
-def brief(asset, fields=None, detail_target=None, target_by=None, reason=None, references_mode=None, path=None):
+def brief(asset, fields=None, detail_target=None, reason=None, path=None):
     project, item = _asset(asset, path)
     item.data["brief"].update(fields or {})
     detail = item.data["detail"]
     if detail_target is not None:
-        if target_by not in ("user", "ai"):
-            raise CommandError("--target-by must be 'user' (the user asked for it) or 'ai' (your judgement)")
         if not 1 <= float(detail_target) <= 10:
             raise CommandError("detail target is 1-10")
-        if target_by == "ai" and not reason:
-            raise CommandError("an ai target needs --reason")
-        detail.update({"target": float(detail_target), "target_by": target_by, "target_reason": reason})
-    if references_mode is not None:
-        if references_mode not in ("user", "ai", "none"):
-            raise CommandError("references mode is user, ai or none")
-        detail["references_mode"] = references_mode
+        if not reason:
+            raise CommandError("a detail target needs --reason")
+        detail.update({"target": float(detail_target), "target_reason": reason})
     item.save()
     return {"brief": item.data["brief"], "detail": detail, "target": scoring.target(project, item),
             **_stage_summary(project, item)}
@@ -238,7 +232,7 @@ def _parse_parts(parts):
     return out
 
 
-def score(asset, parts=None, scorer="ai", notes=None, path=None):
+def score(asset, parts=None, notes=None, path=None):
     project, item = _asset(asset, path)
     goal = scoring.target(project, item)
     if parts is None:
@@ -261,17 +255,15 @@ def score(asset, parts=None, scorer="ai", notes=None, path=None):
     if not notes:
         raise CommandError("a score needs --notes: one sentence per part saying why")
     verdict = scoring.verdict(headline, goal["value"], project.data["detail_tolerance"])
-    record = {"headline": headline, "parts": values, "scorer": scorer, "notes": notes, "target": goal["value"],
+    record = {"headline": headline, "parts": values, "notes": notes, "target": goal["value"],
               "verdict": verdict, "at_op": item.data["ops"], "at": now()}
     item.stage_record()["scores"].append(record)
     item.save()
     return {"score": record, **_stage_summary(project, item)}
 
 
-def ref_add(name, parts=None, headline=None, scorer="ai", images=None, notes=None, asset=None, path=None):
+def ref_add(name, parts=None, headline=None, images=None, notes=None, asset=None, path=None):
     project = _project(path)
-    if scorer not in ("user", "ai"):
-        raise CommandError("scorer is user or ai")
     if parts is not None:
         values = _parse_parts(parts)
         try:
@@ -286,7 +278,7 @@ def ref_add(name, parts=None, headline=None, scorer="ai", images=None, notes=Non
     if missing:
         raise CommandError("image not found: %s" % ", ".join(missing))
     refs = [r for r in project.data["references"] if r["name"] != name]
-    refs.append({"name": name, "asset": asset, "score": {"headline": value, "parts": values}, "scorer": scorer,
+    refs.append({"name": name, "asset": asset, "score": {"headline": value, "parts": values},
                  "images": [os.path.abspath(p) for p in (images or [])], "notes": notes, "at": now()})
     project.data["references"] = refs
     project.save()

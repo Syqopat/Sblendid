@@ -119,7 +119,7 @@ class Asset:
             raise CommandError("asset %r already exists" % name)
         data = {"schema": SCHEMA, "name": name, "kind": kind, "blend": os.path.abspath(blend), "created": now(),
                 "stage": "brief", "ops": 0, "setup": False, "brief": {},
-                "detail": {"target": None, "target_by": None, "target_reason": None, "references_mode": None},
+                "detail": {"target": None, "target_reason": None},
                 "stages": {}, "history": [{"stage": "brief", "at": now()}], "exports": []}
         write_json(path, data)
         return cls(project, name)

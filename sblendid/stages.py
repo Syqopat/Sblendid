@@ -58,7 +58,7 @@ def gates(project, asset):
         goal = scoring.target(project, asset)
         gate("detail_target", goal["value"] is not None,
              "target %s from %s" % (goal["value"], goal["source"]) if goal["value"] is not None else
-             "no target: ask the user about references, or score references, or set one with 'brief --detail-target'")
+             "no target: score the game's references ('ref add') or set one with 'brief --detail-target N --reason'")
     if needs.get("setup"):
         gate("setup", asset.data.get("setup"), "blend %s" % asset.data["blend"])
     if needs.get("checkpoint"):

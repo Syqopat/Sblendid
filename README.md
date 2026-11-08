@@ -24,8 +24,8 @@ replaces that with:
   detail score, the user's approval) and Sblendid refuses to advance until they
   are open.
 - **A detail score per game.** Four parts (form, secondary, fine, surface),
-  1–10, judged from the player's camera against reference assets. The user can
-  score the references; whatever the user asks for always wins.
+  1–10, judged by the agent from the player's camera against the game's
+  reference assets. The user is never asked to score.
 - **Automatic checks.** Naming, z-fighting between parts, edge finish, closed
   meshes, loose geometry, inside-out normals, engine triangle limits,
   materials, UVs, moving parts that swing through the floor.
@@ -42,7 +42,7 @@ replaces that with:
 sblendid init --name MyGame --eye-height 1.6 --distance 2.5
 sblendid new Oven --kind furniture
 sblendid brief Oven --set purpose="kitchen oven" style="realistic" size="60x60x85cm" interaction="door opens" \
-    --detail-target 7 --target-by user
+    --detail-target 7 --reason "realistic first-person horror; no other assets yet"
 sblendid approve Oven --note "user approved the brief"
 sblendid advance Oven
 sblendid setup Oven

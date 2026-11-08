@@ -75,12 +75,12 @@ def main():
         sb = Session(work, port)
         sb.run("init", "--name", "TestGame", "--eye-height", "0.3", "--distance", "1.2")
         created = sb.run("new", "Crate", "--kind", "furniture")
-        assert "detail score" in created["notice"], created
+        assert "never ask the user to score" in created["notice"], created
         assert sb.run("status", "Crate")["notice"]
         blocked = sb.run("advance", "Crate", ok=False)
         assert "brief" in blocked["error"] and "detail_target" in blocked["error"], blocked
         sb.run("brief", "Crate", "--set", "purpose=storage crate", "style=stylised low detail", "size=60x40x80cm", "interaction=door opens",
-               "--detail-target", "4", "--target-by", "user")
+               "--detail-target", "4", "--reason", "stylised test game")
         sb.run("approve", "Crate", "--note", "user: brief ok")
         assert sb.run("advance", "Crate")["stage"] == "scale"
         assert sb.run("op", "Crate", "info", ok=False)["error"].startswith("run 'setup")
@@ -153,9 +153,9 @@ def main():
         assert scored["score"]["headline"] == 5.0 and scored["score"]["verdict"]["status"] == "on target", scored
         too_much = sb.run("score", "Crate", "--parts", "form=8,secondary=8,fine=7,surface=8", "--notes", "test")
         assert too_much["score"]["verdict"]["status"] == "too detailed", too_much
-        sb.run("ref", "add", "OldCrate", "--parts", "form=3,secondary=3,fine=2,surface=4", "--scorer", "user")
+        sb.run("ref", "add", "OldCrate", "--parts", "form=6,secondary=7,fine=5,surface=6", "--notes", "reference")
         status = sb.run("status", "Crate")
-        assert status["detail_target"]["source"] == "user", status["detail_target"]
+        assert status["detail_target"] == {"value": 6.0, "source": "references", "references": ["OldCrate"]}, status["detail_target"]
 
         point = sb.run("checkpoint", "Crate")
         assert os.path.exists(point["checkpoint"]), point
