@@ -36,7 +36,7 @@ The user runs Blender with its interface and the Blender Lab MCP add-on on
 ## 3. The loop
 
 ```bash
-sblendid init --name SnailGame --eye-height 0.1 --distance 0.8   # once per game, in its models folder
+sblendid init --name MyGame --eye-height 0.1 --distance 0.8   # once per game, in its models folder
 sblendid new Oven --kind furniture
 sblendid brief Oven --set purpose="..." style="..." size="60x60x85cm" interaction="door opens"
 sblendid setup Oven                 # opens or creates the asset's .blend live

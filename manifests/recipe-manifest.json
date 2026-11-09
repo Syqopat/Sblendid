@@ -7,7 +7,7 @@
     "build_hash": "unknown",
     "build_date": "2026-09-15",
     "python": "3.14.7",
-    "os": "Nobara Linux (Fedora-based) x86_64"
+    "os": "Linux x86_64"
   },
   "recipes": [
     {

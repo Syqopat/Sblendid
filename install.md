@@ -3,6 +3,15 @@
 Three parts: (A) make the skill visible to your agent, (B) put the `sblendid`
 command and MCP server where the agent can run them, (C) connect Blender.
 
+Get the repository first; `<repo>` below is this folder:
+
+```bash
+git clone https://github.com/Syqopat/Sblendid.git
+```
+
+Update later with `git pull` in that folder. Every linked agent uses the new
+version from its next session; a `pip install` needs `pip install --upgrade "<repo>"`.
+
 ## A. The skill
 
 The repository is the skill: `SKILL.md` at the root, everything it references

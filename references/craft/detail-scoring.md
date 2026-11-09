@@ -55,7 +55,7 @@ Tolerance is ±1.0 (project setting `detail_tolerance`).
 
 - "Simpler" / "sade" is a big step, not a nudge: go at least two points below
   the references, and drop whole categories of detail rather than thinning them.
-  On the SnailGame oven, "simpler" set to 5 (references 6.5) still kept a clock
+  On a stylised horror game's oven, "simpler" set to 5 (references 6.5) still kept a clock
   and hob rings and was rejected as "almost the same as before".
 - Printed text and graphics (clock digits, zone rings, scales, icons) are
   detail. At low targets leave them out entirely.

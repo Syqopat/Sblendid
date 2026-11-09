@@ -100,12 +100,16 @@ tests/                   Headless and live test suite
 See [`install.md`](install.md). In short:
 
 ```bash
+git clone https://github.com/Syqopat/Sblendid.git && cd Sblendid
 ln -sfn "$PWD" ~/.claude/skills/sblendid        # or your agent's skills folder
 ln -sfn "$PWD/bin/sblendid" ~/.local/bin/sblendid
 claude mcp add sblendid --scope user -- "$PWD/bin/sblendid-mcp"
 ```
 
-Or install the package: `pip install .` (provides `sblendid` and `sblendid-mcp`).
+Or install the package: `pip install .` (provides `sblendid` and `sblendid-mcp`
+with the Blender runtime). The skill itself is the repository folder.
+
+Update with `git pull`; linked agents pick up the change in their next session.
 
 ## Tests
 

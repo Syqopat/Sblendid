@@ -20,4 +20,7 @@ sblendid = "sblendid.cli:main"
 sblendid-mcp = "sblendid.mcp_server:main"
 
 [tool.setuptools]
-packages = ["sblendid"]
+packages = ["sblendid", "sblendid.runtime"]
+
+[tool.setuptools.package-dir]
+"sblendid.runtime" = "scripts"

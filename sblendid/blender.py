@@ -2,8 +2,9 @@ import json
 import os
 import socket
 
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCRIPTS = os.path.join(REPO, "scripts")
+PACKAGE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(PACKAGE)
+SCRIPTS = os.path.join(REPO, "scripts") if os.path.isdir(os.path.join(REPO, "scripts")) else os.path.join(PACKAGE, "runtime")
 RUNTIME = ("hardsurface.py", "boxmodel.py", "printed.py", "checks.py", "capture.py")
 _SOURCES = {}
 
