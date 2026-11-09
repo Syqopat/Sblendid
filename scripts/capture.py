@@ -66,11 +66,21 @@ def hide_references(asset):
     return hidden
 
 
-def shoot_many(asset, directory, views, camera=None, settle=64, moving=None):
+def overlay_spaces():
+    return [a.spaces.active for w in bpy.context.window_manager.windows for a in w.screen.areas if a.type == "VIEW_3D"]
+
+
+def shoot_many(asset, directory, views, camera=None, settle=64, moving=None, overlays=False):
     hidden = hide_references(asset)
+    spaces = overlay_spaces()
+    saved = [space.overlay.show_overlays for space in spaces]
+    for space in spaces:
+        space.overlay.show_overlays = overlays
     try:
         return _shoot_many(asset, directory, views, camera, settle, moving)
     finally:
+        for space, value in zip(spaces, saved):
+            space.overlay.show_overlays = value
         for obj in hidden:
             obj.hide_set(False)
 

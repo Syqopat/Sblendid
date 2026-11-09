@@ -80,6 +80,8 @@ screenshot("/tmp/front.png", view=(-32, 72, 1.75, (0, 0, 0.44)))
   not geometry. Confirm with Solid shading and per-object colours before
   changing the model; `sblendid check --names overlap` finds real z-fighting.
 - `interior.exr` tints everything brown; `city.exr` is neutral.
+- `sblendid shoot` turns viewport overlays off for the shot (selection outlines,
+  grid, relationship lines) and restores them; the user's selection is untouched.
 
 ## W7. Headless batch
 
