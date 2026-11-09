@@ -52,6 +52,15 @@ sblendid advance Oven
 Any op after `shoot`, `check`, `checkpoint`, `score` or `approve` makes them
 stale; `status` shows which gates must be redone.
 
+`shoot` views: `three_quarter`, `front`, `side`, `back`, `top`, `game` (the
+player's camera), `open:<view>` (moving parts swung open) and `close:<Part>`
+(one part and its children framed from the player's direction, for knobs,
+handles and other small parts).
+
+A `done` asset refuses changes. To change it, go back to the stage the change
+belongs to: `sblendid reopen Oven --stage details --reason "user: handle too
+big"`. That stage and every later one run their gates and approval again.
+
 ## 4. Stages
 
 | Stage | Goal | Gates besides approval |
@@ -65,7 +74,7 @@ stale; `status` shows which gates must be redone.
 | edges | `op finish` on every part, named exemptions | finish, overlap, tri_limit, score |
 | cleanup | closed meshes, no loose parts, normals | manifold, loose, normals, tri_limit |
 | materials | materials and UVs | materials, uv, score |
-| export | `sblendid export`: GLB front −Z, previews | clean engine report |
+| export | `sblendid export`: `<blend name>.glb` front −Z, previews | clean engine report |
 
 Details: `references/craft/staged-modeling.md`.
 

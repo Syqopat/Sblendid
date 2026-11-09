@@ -42,6 +42,21 @@ open, and logs every step in `.sblendid/assets/<Asset>/steps.jsonl`.
 
 Any op after these steps makes them stale; `status` lists what to redo.
 
+Use `close:<Part>` shots (`shoot Oven --views close:KnobLeft,close:Handle`) to
+judge small parts instead of cropping screenshots.
+
+## Changing a finished asset
+
+A `done` asset refuses ops, custom code and `setup --fresh`. Reopen it at the
+stage the change belongs to, with the user's words as the reason:
+
+```bash
+sblendid reopen Oven --stage details --reason "user: the handle is far too big"
+```
+
+The approvals of that stage and every later one are archived, so the change
+passes their gates again before the next `export`.
+
 ## Rules
 
 - Keep cutters live until export; never apply a boolean to move on.

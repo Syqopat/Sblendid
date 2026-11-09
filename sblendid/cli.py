@@ -84,7 +84,7 @@ def build_parser():
 
     sub.add_parser("custom-report", help="why custom code was needed, grouped (tool gaps)")
 
-    p = sub.add_parser("shoot", help="settled viewport screenshots: presets three_quarter, front, side, back, top, game, open:<preset>")
+    p = sub.add_parser("shoot", help="settled viewport screenshots: presets three_quarter, front, side, back, top, game, open:<preset>, close:<Part>")
     p.add_argument("asset")
     p.add_argument("--views", default="three_quarter,game")
     p.add_argument("--view", action="append", default=[], help='custom view JSON {"name":..,"view":[yaw,pitch,distance,[x,y,z]]}')
@@ -122,7 +122,12 @@ def build_parser():
     p = sub.add_parser("advance", help="move to the next stage when every gate is open")
     p.add_argument("asset")
 
-    p = sub.add_parser("export", help="engine export and preview renders, headless on a copy")
+    p = sub.add_parser("reopen", help="take an asset back to an earlier stage, e.g. a done asset that needs changes")
+    p.add_argument("asset")
+    p.add_argument("--stage", required=True)
+    p.add_argument("--reason", required=True)
+
+    p = sub.add_parser("export", help="engine export and preview renders, headless on a copy; named after the .blend file")
     p.add_argument("asset")
     p.add_argument("--no-previews", action="store_true")
 
@@ -178,6 +183,8 @@ def dispatch(args):
         return commands.approve(args.asset, args.note, project)
     if c == "advance":
         return commands.advance(args.asset, project)
+    if c == "reopen":
+        return commands.reopen(args.asset, args.stage, args.reason, project)
     if c == "export":
         return commands.export(args.asset, not args.no_previews, project)
     if c == "log":

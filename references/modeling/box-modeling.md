@@ -20,7 +20,8 @@ Runtime: `scripts/boxmodel.py`, `scripts/printed.py`. Test:
 | Inspect | `faces`, `info` (change nothing, not logged) |
 | Clean | `purge`: unused materials, images and meshes, plus this asset's unused texture files |
 
-`sblendid ops <name>` prints one op's parameters.
+`sblendid ops <name>` prints one op's parameters. Ops that change the model are
+refused on a `done` asset until it is reopened (`sblendid reopen`).
 
 ## Naming
 

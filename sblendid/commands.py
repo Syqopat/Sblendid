@@ -32,7 +32,7 @@ def _asset(name, path=None):
 def _stage_summary(project, asset):
     key = asset.data["stage"]
     if key == "done":
-        return {"stage": "done"}
+        return {"stage": "done", "next": "Changes need 'reopen %s --stage <stage> --reason \"...\"' first, so they pass that stage's gates again." % asset.name}
     info = stages.stage(key)
     gate_list = stages.gates(project, asset)
     return {"stage": key, "title": info["title"], "goal": info["goal"], "gates": gate_list,
@@ -108,6 +108,12 @@ def brief(asset, fields=None, detail_target=None, reason=None, path=None):
             **_stage_summary(project, item)}
 
 
+def _refuse_done(item, action):
+    if item.data["stage"] == "done":
+        raise CommandError("%s is done; %s would change it without checks, shots, score or approval. Run 'reopen %s --stage <stage> --reason \"...\"' "
+                           "at the stage the change belongs to (%s) first." % (item.name, action, item.name, ", ".join(stages.KEYS[:-1])))
+
+
 def _bump(item, record):
     item.data["ops"] += 1
     record.update({"n": item.data["ops"], "stage": item.data["stage"], "at": now()})
@@ -117,6 +123,8 @@ def _bump(item, record):
 
 def setup(asset, fresh=False, path=None):
     project, item = _asset(asset, path)
+    if fresh:
+        _refuse_done(item, "a fresh setup")
     result = blender.call("run_op('setup', _sb_args)", {"asset": item.name, "blend_path": item.data["blend"], "fresh": fresh})
     item.data["setup"] = True
     _bump(item, {"op": "setup", "args": {"fresh": fresh}, "result": result})
@@ -134,6 +142,8 @@ def op(asset, name, args=None, path=None):
     unknown = [k for k in args if k not in ops.OPS[name]["params"]]
     if unknown:
         raise CommandError("op %s does not take %s; it takes %s" % (name, ", ".join(unknown), ", ".join(ops.OPS[name]["params"])))
+    if name not in ops.READ_ONLY:
+        _refuse_done(item, "op %s" % name)
     if not item.data.get("setup"):
         raise CommandError("run 'setup %s' first so the asset's .blend is open" % item.name)
     args["asset"] = item.name
@@ -156,6 +166,7 @@ def custom(asset, reason, code, path=None):
     project, item = _asset(asset, path)
     if not reason or len(reason.strip()) < 10:
         raise CommandError("custom code needs a real --reason: which Sblendid op is missing and why")
+    _refuse_done(item, "custom code")
     digest = hashlib.sha256(code.encode("utf-8")).hexdigest()[:12]
     result = blender.call("run_custom(_sb_args['code'])", {"code": code})
     item.log_custom({"at": now(), "stage": item.data["stage"], "reason": reason.strip(), "sha": digest, "code": code})
@@ -173,9 +184,7 @@ def custom_report(path=None):
     return {"runs": len(rows), "reasons": [{"reason": r, "count": len(v), "uses": v} for r, v in sorted(reasons.items(), key=lambda kv: -len(kv[1]))]}
 
 
-def shoot(asset, views=None, path=None, settle=64):
-    project, item = _asset(asset, path)
-    views = views or ["three_quarter", "game"]
+def parse_views(views):
     parsed = []
     for view in views:
         if isinstance(view, dict):
@@ -183,8 +192,19 @@ def shoot(asset, views=None, path=None, settle=64):
         elif view.startswith("open:"):
             preset = view.split(":", 1)[1]
             parsed.append({"name": "open_" + preset, "view": preset, "open": True})
+        elif view.startswith("close:"):
+            part = view.split(":", 1)[1].strip()
+            if not part:
+                raise CommandError("close needs a part, e.g. close:Knob")
+            parsed.append({"name": "close_" + part, "view": "close:" + part})
         else:
             parsed.append(view)
+    return parsed
+
+
+def shoot(asset, views=None, path=None, settle=64):
+    project, item = _asset(asset, path)
+    parsed = parse_views(views or ["three_quarter", "game"])
     directory = item.shots_dir()
     result = blender.call("shoot_many(_sb_args['asset'], _sb_args['dir'], _sb_args['views'], _sb_args['camera'], _sb_args['settle'], moving_parts(_sb_args['asset']))",
                           {"asset": item.name, "dir": directory, "views": parsed, "camera": project.data["camera"], "settle": settle})
@@ -312,7 +332,7 @@ def advance(asset, path=None):
     project, item = _asset(asset, path)
     summary = _stage_summary(project, item)
     if summary["stage"] == "done":
-        raise CommandError("asset is done")
+        raise CommandError("asset is done; to change it, 'reopen %s --stage <stage> --reason \"...\"'" % item.name)
     if not summary["ready"]:
         raise CommandError("stage %s is not finished; open gates: %s" % (summary["stage"], json.dumps([g for g in summary["gates"] if not g["ok"]], default=str)))
     previous = item.data["stage"]
@@ -322,6 +342,24 @@ def advance(asset, path=None):
     return {"from": previous, **_stage_summary(project, item)}
 
 
+def reopen(asset, stage, reason, path=None):
+    project, item = _asset(asset, path)
+    current = item.data["stage"]
+    keys = stages.KEYS
+    if stage not in keys[:-1]:
+        raise CommandError("unknown stage %r; stages: %s" % (stage, ", ".join(keys[:-1])))
+    if keys.index(stage) >= keys.index(current):
+        raise CommandError("reopen goes back to an earlier stage; %s is in stage %s" % (item.name, current))
+    if not reason or len(reason.strip()) < 10:
+        raise CommandError("reopen needs a real --reason: what has to change and why")
+    archived = {key: item.data["stages"].pop(key) for key in keys[keys.index(stage):] if key in item.data["stages"]}
+    item.data.setdefault("archive", []).append({"at": now(), "from": current, "to": stage, "reason": reason.strip(), "stages": archived})
+    item.data["stage"] = stage
+    item.data["history"].append({"stage": stage, "at": now(), "from": current, "reopened": True, "reason": reason.strip(), "at_op": item.data["ops"]})
+    item.save()
+    return {"from": current, "reason": reason.strip(), "archived": sorted(archived), **_stage_summary(project, item)}
+
+
 def export(asset, previews=True, path=None, blender_binary=None):
     project, item = _asset(asset, path)
     if not item.data.get("setup"):
@@ -329,7 +367,8 @@ def export(asset, previews=True, path=None, blender_binary=None):
     blender.call("run_op('save', _sb_args)", {"asset": item.name})
     source_blend = item.data["blend"]
     out_dir = os.path.dirname(source_blend)
-    glb = os.path.join(out_dir, item.name + ".glb")
+    stem = os.path.splitext(os.path.basename(source_blend))[0]
+    glb = os.path.join(out_dir, stem + ".glb")
     work = tempfile.mkdtemp(prefix="sblendid_export_")
     try:
         copy = os.path.join(work, os.path.basename(source_blend))
@@ -343,7 +382,7 @@ def export(asset, previews=True, path=None, blender_binary=None):
             views = [{"name": "three_quarter", "preset": "three_quarter"}, {"name": "front", "preset": "front"},
                      {"name": "top", "preset": "top"}, {"name": "game", "preset": "game", "camera": camera},
                      {"name": "open", "preset": "three_quarter", "open": True}]
-        job = {"asset": item.name, "glb": glb, "front": project.data.get("front", "-Y"), "preview_dir": os.path.join(out_dir, "Previews"),
+        job = {"asset": item.name, "prefix": stem, "glb": glb, "front": project.data.get("front", "-Y"), "preview_dir": os.path.join(out_dir, "Previews"),
                "previews": views, "capture": os.path.join(blender.SCRIPTS, "capture.py")}
         binary = blender_binary or os.environ.get("SBLENDID_BLENDER", "blender")
         proc = subprocess.run([binary, "-b", copy, "--python", os.path.join(blender.SCRIPTS, "package.py"), "--", json.dumps(job)],
@@ -355,7 +394,7 @@ def export(asset, previews=True, path=None, blender_binary=None):
     finally:
         shutil.rmtree(work, ignore_errors=True)
     report = result["export"]["report"]
-    record = {"glb": glb, "problems": report["problems"], "triangles": report["total_triangles"],
+    record = {"glb": glb, "blend": source_blend, "problems": report["problems"], "triangles": report["total_triangles"],
               "previews": result.get("previews", []), "at_op": item.data["ops"], "at": now()}
     item.data.setdefault("exports", []).append(record)
     item.save()

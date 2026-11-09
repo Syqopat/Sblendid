@@ -53,7 +53,7 @@ def setup_render(width=1600, height=1000):
     return cam
 
 
-def render_previews(asset, out_dir, views):
+def render_previews(asset, out_dir, views, prefix=None):
     geo = geometry(asset)
     for obj in bpy.data.objects:
         obj.hide_render = obj not in geo
@@ -77,7 +77,7 @@ def render_previews(asset, out_dir, views):
         cam.rotation_euler = rotation
         cam.location = Vector(target) + rotation.to_matrix() @ Vector((0, 0, distance))
         bpy.context.view_layer.update()
-        path = os.path.join(out_dir, "%s_%s.png" % (asset, name))
+        path = os.path.join(out_dir, "%s_%s.png" % (prefix or asset, name))
         bpy.context.scene.render.filepath = path
         bpy.ops.render.render(write_still=True)
         written.append(path)
@@ -102,7 +102,7 @@ def main():
         exec(compile(open(args["capture"], encoding="utf-8").read(), args["capture"], "exec"), globals())
     out = {}
     if args.get("previews"):
-        out["previews"] = render_previews(args["asset"], args["preview_dir"], args["previews"])
+        out["previews"] = render_previews(args["asset"], args["preview_dir"], args["previews"], args.get("prefix"))
     if args.get("glb"):
         out["export"] = export(args["asset"], args["glb"], args.get("front", "-Y"))
     print("SBLENDID_PACKAGE " + json.dumps(out, default=str))

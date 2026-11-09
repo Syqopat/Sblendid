@@ -172,6 +172,35 @@ def main():
         purged = sb.op("purge")
         assert "T_Crate_Label" in purged["images"] and "MAT_Crate_Label" in purged["materials"], purged
         assert purged["deleted_files"] and not any(os.path.exists(p) for p in purged["deleted_files"]), purged
+        close = sb.run("custom", "Crate", "--reason", "test of the close view framing without a viewport",
+                       "--code", "result = preset_view('Crate', 'close:Handle', {'eye_height': 0.3, 'distance': 1.2})")["result"]
+        whole = sb.run("custom", "Crate", "--reason", "test of the whole asset view for comparison",
+                       "--code", "result = preset_view('Crate', 'game', {'eye_height': 0.3, 'distance': 1.2})")["result"]
+        assert abs(close[3][0]) < 1e-4 and abs(close[3][2] - 0.7) < 1e-4 and 0 < close[2] < whole[2] / 2, (close, whole)
+        missing = sb.run("custom", "Crate", "--reason", "test of the close view with a missing part",
+                         "--code", "result = preset_view('Crate', 'close:Nothing', None)", ok=False)
+        assert "no part" in missing["error"], missing
+        assert os.path.basename(exported["export"]["glb"]) == "Crate.glb" and exported["export"]["blend"].endswith("Crate.blend"), exported["export"]
+        assert all(os.path.basename(p).startswith("Crate_") for p in exported["export"]["previews"]), exported["export"]
+
+        state = os.path.join(work, ".sblendid", "assets", "Crate", "asset.json")
+        with open(state, encoding="utf-8") as handle:
+            data = json.load(handle)
+        data["stage"] = "done"
+        with open(state, "w", encoding="utf-8") as handle:
+            json.dump(data, handle)
+        assert "reopen" in sb.run("status", "Crate")["next"]
+        refused = sb.run("op", "Crate", "move", "object=Handle", "faces=all", "offset=[0,0,0.01]", ok=False)
+        assert "is done" in refused["error"] and "reopen" in refused["error"], refused
+        assert "is done" in sb.run("custom", "Crate", "--reason", "should be refused on a done asset", "--code", "result = 1", ok=False)["error"]
+        assert sb.run("op", "Crate", "info", "object=Handle")["result"]
+        assert "real --reason" in sb.run("reopen", "Crate", "--stage", "details", "--reason", "short", ok=False)["error"]
+        assert "unknown stage" in sb.run("reopen", "Crate", "--stage", "done", "--reason", "user: the handle is too big", ok=False)["error"]
+        reopened = sb.run("reopen", "Crate", "--stage", "details", "--reason", "user: the handle is too big")
+        assert reopened["stage"] == "details" and reopened["from"] == "done", reopened
+        assert not {g["gate"]: g["ok"] for g in reopened["gates"]}["approval"], reopened["gates"]
+        assert "earlier stage" in sb.run("reopen", "Crate", "--stage", "export", "--reason", "user: the handle is too big", ok=False)["error"]
+        sb.op("move", object="Handle", faces="all", offset=[0, 0, 0.01])
         steps = sb.run("log", "Crate", "--tail", "0")
         assert steps["steps"] >= 29, steps["steps"]
         print("PASS test_workflow: %d logged steps, box-modelled crate, checks, scoring, custom log, export with %d tris" % (steps["steps"], exported["export"]["triangles"]))

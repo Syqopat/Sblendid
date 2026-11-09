@@ -32,7 +32,8 @@ replaces that with:
 - **An escape hatch with a paper trail.** Custom code is allowed when no op
   fits, but it is logged with its reason; repeated reasons become new ops.
 - **Engine export.** Headless on a copy of the `.blend`: GLB with the front at
-  −Z for Roblox, engine report and preview renders.
+  −Z for Roblox, engine report and preview renders, named after the `.blend` so
+  two versions in one folder never overwrite each other.
 
 ## Quick start
 
@@ -63,12 +64,12 @@ Every command prints JSON with the stage, its gates and what to do next.
 | `new`, `brief` | Start an asset; record the brief and the detail target |
 | `setup` | Open or create the asset's `.blend` in the live Blender |
 | `ops`, `op` | List ops; run one op live |
-| `shoot` | Settled viewport screenshots: `three_quarter`, `front`, `side`, `back`, `top`, `game`, `open:<view>` |
+| `shoot` | Settled viewport screenshots: `three_quarter`, `front`, `side`, `back`, `top`, `game`, `open:<view>`, `close:<Part>` |
 | `check`, `checkpoint` | Automatic checks; verified checkpoint |
 | `score`, `ref add/list/remove` | Detail score sheet and record; the game's references |
-| `approve`, `advance`, `status`, `log` | Stage management |
+| `approve`, `advance`, `reopen`, `status`, `log` | Stage management; `reopen` takes a finished asset back to a stage |
 | `custom`, `custom-report` | Logged escape hatch; tool gaps |
-| `export` | GLB and previews, headless |
+| `export` | GLB and previews, headless, named after the `.blend` file |
 
 The MCP server (`sblendid-mcp`) exposes the same commands as `sblendid_*`
 tools; `sblendid_shoot` returns the screenshots as images.

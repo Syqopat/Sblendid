@@ -32,7 +32,7 @@ def main():
         proc.stdin.flush()
         tools = request("tools/list")["result"]["tools"]
         names = {t["name"] for t in tools}
-        assert {"sblendid_status", "sblendid_op", "sblendid_score", "sblendid_shoot", "sblendid_advance"} <= names, names
+        assert {"sblendid_status", "sblendid_op", "sblendid_score", "sblendid_shoot", "sblendid_advance", "sblendid_reopen"} <= names, names
         assert all(t["inputSchema"]["type"] == "object" for t in tools)
 
         def call(tool, **arguments):

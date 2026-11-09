@@ -5,6 +5,16 @@ import bpy
 from mathutils import Vector
 
 
+CLOSE_MARGIN = 1.15
+
+
+def bounds(objects):
+    points = [o.matrix_world @ Vector(c) for o in objects for c in o.bound_box]
+    lo = Vector(tuple(min(p[i] for p in points) for i in range(3)))
+    hi = Vector(tuple(max(p[i] for p in points) for i in range(3)))
+    return lo, hi
+
+
 def asset_bounds(asset):
     objects = []
     for name in ("COL_%s_Geo" % asset, "REF_%s" % asset):
@@ -14,13 +24,50 @@ def asset_bounds(asset):
             break
     if not objects:
         return Vector((-0.5, -0.5, 0)), Vector((0.5, 0.5, 1))
-    points = [o.matrix_world @ Vector(c) for o in objects for c in o.bound_box]
-    lo = Vector(tuple(min(p[i] for p in points) for i in range(3)))
-    hi = Vector(tuple(max(p[i] for p in points) for i in range(3)))
-    return lo, hi
+    return bounds(objects)
+
+
+def part_bounds(asset, part):
+    obj = bpy.data.objects.get(part) or bpy.data.objects.get("SM_%s_%s" % (asset, part))
+    if obj is None:
+        raise ValueError("no part %r in asset %r" % (part, asset))
+    objects = [o for o in [obj] + list(obj.children_recursive) if o.type == "MESH"]
+    if not objects:
+        raise ValueError("part %r has no mesh to frame" % obj.name)
+    return bounds(objects)
+
+
+def view_half_angle():
+    for window in bpy.context.window_manager.windows:
+        for area in window.screen.areas:
+            if area.type != "VIEW_3D":
+                continue
+            region = next((r for r in area.regions if r.type == "WINDOW"), None)
+            if region and region.width and region.height:
+                aspect = min(region.width, region.height) / max(region.width, region.height)
+                return math.atan(36.0 / area.spaces.active.lens * aspect)
+    return math.atan(18.0 / 50.0 * 1000.0 / 1600.0)
+
+
+def game_pitch(camera, center):
+    camera = camera or {}
+    drop = float(camera.get("eye_height", 1.6)) - center.z
+    distance = float(camera.get("distance", 2.5))
+    return 90.0 - math.degrees(math.atan2(drop, distance)), drop, distance
+
+
+def close_view(asset, part, camera=None):
+    lo, hi = part_bounds(asset, part)
+    center = (lo + hi) / 2
+    radius = max((hi - lo).length / 2, 0.005)
+    pitch = game_pitch(camera, center)[0]
+    yaw = float((camera or {}).get("yaw", -20.0))
+    return (yaw, pitch, radius * CLOSE_MARGIN / math.sin(view_half_angle()), tuple(center))
 
 
 def preset_view(asset, name, camera=None):
+    if name.startswith("close:"):
+        return close_view(asset, name.split(":", 1)[1], camera)
     lo, hi = asset_bounds(asset)
     center = (lo + hi) / 2
     size = max((hi - lo).length, 0.05)
@@ -35,13 +82,8 @@ def preset_view(asset, name, camera=None):
     if name == "top":
         return (0.0, 25.0, size * 1.8, tuple(center))
     if name == "game":
-        camera = camera or {}
-        eye = float(camera.get("eye_height", 1.6))
-        distance = float(camera.get("distance", 2.5))
-        yaw = float(camera.get("yaw", -20.0))
-        drop = eye - center.z
-        pitch = 90.0 - math.degrees(math.atan2(drop, distance))
-        return (yaw, pitch, math.hypot(drop, distance), tuple(center))
+        pitch, drop, distance = game_pitch(camera, center)
+        return (float((camera or {}).get("yaw", -20.0)), pitch, math.hypot(drop, distance), tuple(center))
     raise ValueError("unknown view preset %r" % name)
 
 
